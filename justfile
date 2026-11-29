@@ -14,6 +14,10 @@ max_log_streams := "20"
 default:
     @just --list
 
+# Run every offline check the way CI runs it, against the derived and the pinned catalog CRD schemas
+check:
+    bash scripts/run-checks.sh
+
 # Scaffold kubernetes/apps/<name> and run every check, for example: just new-app demo demo.syslabs.dev 8080 db=true sso=true
 new-app name host port db="false" sso="false" image="":
     bash scripts/new-app.sh {{ quote(name) }} {{ quote(host) }} {{ quote(port) }} {{ quote(db) }} {{ quote(sso) }} {{ quote(image) }}

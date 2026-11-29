@@ -409,19 +409,12 @@ NAME="$name" yq -i '
 NAME="$name" yq -i '.spec.values.reloader.namespaces += [strenv(NAME)]' "$reloader_release"
 bash scripts/gen-inventory.sh
 
-# resolves alert selectors against live Prometheus, which a new app neither changes nor can satisfy offline
-live_only_check=scripts/check-alert-selectors.sh
-checks=(scripts/check-*.sh scripts/render-helm-releases.sh scripts/validate-substitution.sh scripts/apply-policies.sh)
 failed=()
 for dir in "$app" "$app/app" "$app/db"; do
   [ -d "$dir" ] || continue
   kustomize build "$dir" >/dev/null || failed+=("kustomize build $dir")
 done
-for check in "${checks[@]}"; do
-  [ "$check" != "$live_only_check" ] || continue
-  echo "Running $check"
-  bash "$check" >/dev/null 2>&1 || failed+=("$check")
-done
+bash scripts/run-checks.sh || failed+=("scripts/run-checks.sh")
 
 if [ "${#failed[@]}" -gt 0 ]; then
   echo "Scaffolded $app, but these checks failed; rerun them for detail:" >&2
