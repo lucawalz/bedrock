@@ -9,8 +9,11 @@ kyverno_release=kubernetes/infrastructure/controllers/security/kyverno/helmrelea
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-rendered="$work/rendered"
-RENDER_OUTPUT_DIR="$rendered" bash scripts/render-helm-releases.sh > /dev/null
+rendered="${1:-}"
+if [ -z "$rendered" ]; then
+  rendered="$work/rendered"
+  RENDER_OUTPUT_DIR="$rendered" bash scripts/render-helm-releases.sh > /dev/null
+fi
 
 # Namespaces Kyverno filters out of admission must not be gated here either, or CI is stricter than the cluster.
 yq -N '.spec.values.config.resourceFiltersIncludeNamespaces[]' "$kyverno_release" > "$work/ungoverned"

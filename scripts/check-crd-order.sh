@@ -10,13 +10,18 @@ root_path=kubernetes/clusters/home
 # k3s ships these CRDs and the Flux bootstrap installs the toolkit ones before any Kustomization runs.
 base_groups="helm.cattle.io k3s.cattle.io source.toolkit.fluxcd.io kustomize.toolkit.fluxcd.io helm.toolkit.fluxcd.io notification.toolkit.fluxcd.io"
 
+rendered_releases="${1:-}"
+
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-if ! RENDER_OUTPUT_DIR="$work/rendered" scripts/render-helm-releases.sh > "$work/render.log" 2>&1; then
-  cat "$work/render.log" >&2
-  echo "render-helm-releases.sh failed, so CRD sources cannot be resolved" >&2
-  exit 1
+if [ -z "$rendered_releases" ]; then
+  rendered_releases="$work/rendered"
+  if ! RENDER_OUTPUT_DIR="$rendered_releases" scripts/render-helm-releases.sh > "$work/render.log" 2>&1; then
+    cat "$work/render.log" >&2
+    echo "render-helm-releases.sh failed, so CRD sources cannot be resolved" >&2
+    exit 1
+  fi
 fi
 
 facts="$work/facts"
@@ -52,7 +57,7 @@ while line="$(sed -n "${index}p" "$work/queue")" && [ -n "$line" ]; do
 
   while IFS=$'\t' read -r namespace release; do
     [ -n "$release" ] || continue
-    rendered="$work/rendered/$namespace.$release.yaml"
+    rendered="$rendered_releases/$namespace.$release.yaml"
     if [ ! -f "$rendered" ]; then
       echo "Kustomization $name: HelmRelease $namespace/$release has no rendering" >&2
       status=1
