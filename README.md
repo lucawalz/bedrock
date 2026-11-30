@@ -189,6 +189,7 @@ Day-two operations are `just` recipes; `just --list` prints them with their help
 | `just backup-volumes [<namespace>/<claim>] [name=<prefix>]` | Back up every Longhorn volume with the `offsite-backup` label, or one claim, and wait for each |
 | `just restore-volume <namespace>/<claim> <backup> [key] [kustomization=<name>]` | Restore an encrypted Longhorn backup into a static PersistentVolume bound to the claim |
 | `just restore-test [postgres\|longhorn\|etcd\|dumps\|all]` | Run the restore drills; `--dry-run` prints and validates the manifests, `--max-age 2h` fails when the newest backup a drill uses is older |
+| `just check` | Run every offline check in parallel the way CI runs it, against the CRD schemas derived from the installed charts and the pinned catalog |
 | `just new-app ...` | Scaffold an app, see below |
 | `just new-secret <app>` | Create the app's encrypted secrets in `bedrock-secrets` with random values |
 | `just paperless-import <dir>` | Copy a local folder of scans into the Paperless consume folder |
