@@ -657,4 +657,5 @@ A chart bump that changes the engine image starts automatic engine upgrades, one
 - A mass reschedule outlasts its cause: every pod pulls through zot at once, and containerd does not fall back when the mirror is slow.
 - Draining a node that holds the only replica of a disposable volume (Ollama, zot) blocks until Longhorn has evicted the replica to another node.
 - A strict-local Postgres volume cannot move and every Longhorn `instance-manager` PodDisruptionBudget allows 0 disruptions, so every drain blocks until its timeout; the procedure and measured result are in [Planned drain](#planned-drain).
+- Pocket ID exits when its database is unreachable, after three connection attempts three seconds apart at startup or one failed health check at runtime, and has no setting to wait longer. A Postgres failover or a network cut therefore crashloops it, and it serves again only after its next restart once Postgres is back: on 2026-11-25 that was about 2.5 minutes after the new primary took over. Every forward-auth host and the `bedrock` kubectl context are unavailable for that time.
 - The drill cadence relies on manual follow-through; no reminder is automated.
