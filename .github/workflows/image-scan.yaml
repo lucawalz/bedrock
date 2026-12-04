@@ -33,7 +33,7 @@ jobs:
       - name: Install trivy
         env:
           # renovate: datasource=github-releases depName=aquasecurity/trivy
-          TRIVY_VERSION: v0.76.2
+          TRIVY_VERSION: v0.77.0
           TRIVY_SHA256: bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf
         run: |
           curl -sSfL -o "$RUNNER_TEMP/trivy.tar.gz" \
