@@ -411,7 +411,7 @@ Reset and set up the TL-SG108PE while everything is down, before the router: the
    ssh root@router.tail26ab10.ts.net ip addr del 192.168.0.10/24 dev end0
    ```
 
-The switch is done when the Mac reaches `192.168.2.212` and the Pi trunk carries VLAN 20 and 30. The firmware update is still open.
+The switch is done when the Mac reaches `192.168.2.212` and the Pi trunk carries VLAN 20 and 30. It runs firmware 1.0.1 Build 20260929 since 2026-11-25. A firmware update reboots the switch and cuts all three nodes off from each other for several minutes, about four on 2026-11-25. The isolated Postgres primary shuts itself down and CloudNativePG promotes a standby once the network returns, so a switch update means one failover and a short Pocket ID crashloop.
 
 ### Router
 
