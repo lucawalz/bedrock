@@ -44,6 +44,7 @@
         pkgs: with pkgs; [
           kubectl
           kubelogin-oidc
+          kubectl-cnpg
           kubernetes-helm
           kubeconform
           kustomize
