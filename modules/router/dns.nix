@@ -89,6 +89,12 @@ in
           name = "AdGuard DNS filter";
           id = 1;
         }
+        {
+          enabled = true;
+          url = "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.lgwebos.txt";
+          name = "HaGeZi LG webOS tracker";
+          id = 2;
+        }
       ];
     };
   };
