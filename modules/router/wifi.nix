@@ -19,8 +19,20 @@
       band = "5g";
       channel = 36;
       countryCode = "DE";
-      wifi4.enable = true;
-      wifi5.enable = true;
+      wifi4 = {
+        enable = true;
+        capabilities = [
+          "HT40+"
+          "SHORT-GI-20"
+          "SHORT-GI-40"
+        ];
+      };
+      wifi5 = {
+        enable = true;
+        operatingChannelWidth = "80";
+        capabilities = [ "SHORT-GI-80" ];
+      };
+      settings.vht_oper_centr_freq_seg0_idx = 42;
       networks.wlan0 = {
         ssid = "bedrock-tv";
         authentication = {
