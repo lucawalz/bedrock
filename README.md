@@ -67,7 +67,7 @@ flowchart LR
   k3s -- "etcd snapshots" --> r2
 ```
 
-The network is zoned. The servers sit on VLAN 20 (`10.20.0.0/24`), and VLAN 30 (`10.30.0.0/24`) is a DMZ that the router firewall denies towards the cluster and the home LAN. From the home LAN the router forwards nothing into VLAN 20 except the service VIP `10.20.0.50` on ports 80 and 443 ([ADR 0002](docs/adr/0002-declare-every-host-with-nixos-flakes.md)).
+The network is zoned. The servers sit on VLAN 20 (`10.20.0.0/24`), and the untrusted zone (`10.30.0.0/24`) is bridge `br30` over VLAN 30 and the Pi's `bedrock-tv` Wi-Fi, which the router firewall denies towards the cluster and the home LAN. DNS from that zone is forced through AdGuard and DNS-over-TLS is blocked ([ADR 0019](docs/adr/0019-serve-the-tv-wifi-from-the-router-radio-on-the-untrusted-zone.md)). From the home LAN the router forwards nothing into VLAN 20 except the service VIP `10.20.0.50` on ports 80 and 443 ([ADR 0002](docs/adr/0002-declare-every-host-with-nixos-flakes.md)).
 
 Public traffic never reaches the LAN directly. Cloudflare terminates TLS at its edge, and the tunnel routes only `chat.syslabs.dev` and `lucawalz.dev` to Traefik. Internally, AdGuard on the Pi answers every `*.syslabs.dev` name with the IPv4 service VIP through one wildcard rewrite, public names included, and returns an empty answer for AAAA queries, so clients on the LAN or the tailnet always land on the VIP. cert-manager issues one wildcard certificate over Let's Encrypt DNS-01, so an internal host needs neither a DNS record nor an open port. Devices that do not use the Pi as resolver see only the public records, which exist for the two tunnel hosts ([ADR 0011](docs/adr/0011-serve-through-traefik-and-a-cloudflare-tunnel.md)).
 

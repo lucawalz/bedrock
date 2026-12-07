@@ -24,3 +24,4 @@ The decision log from before the rebuild is kept in the [archive](archive/README
 - [16. Boot nodes through Secure Boot and unlock LUKS with the TPM](0016-boot-nodes-through-secure-boot-and-unlock-luks-with-the-tpm.md) (accepted)
 - [17. Lock the tailnet to signed devices](0017-lock-the-tailnet-to-signed-devices.md) (accepted)
 - [18. Keep passwords in Vaultwarden behind Pocket ID](0018-keep-passwords-in-vaultwarden-behind-pocket-id.md) (accepted)
+- [19. Serve the TV Wi-Fi from the router radio on the untrusted zone](0019-serve-the-tv-wifi-from-the-router-radio-on-the-untrusted-zone.md) (accepted)
