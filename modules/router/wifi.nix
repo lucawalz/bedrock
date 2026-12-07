@@ -10,6 +10,7 @@
   systemd.services.hostapd = {
     after = [ "sys-subsystem-net-devices-br30.device" ];
     requires = [ "sys-subsystem-net-devices-br30.device" ];
+    restartTriggers = [ config.age.secrets.tv-wifi-password.file ];
   };
 
   services.hostapd = {
