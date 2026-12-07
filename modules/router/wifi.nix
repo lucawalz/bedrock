@@ -7,6 +7,11 @@
     group = "root";
   };
 
+  systemd.services.hostapd = {
+    after = [ "sys-subsystem-net-devices-br30.device" ];
+    requires = [ "sys-subsystem-net-devices-br30.device" ];
+  };
+
   services.hostapd = {
     enable = true;
     radios.wlan0 = {
