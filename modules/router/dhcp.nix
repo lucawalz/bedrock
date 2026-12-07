@@ -10,7 +10,7 @@
       interfaces-config = {
         interfaces = [
           "vlan20"
-          "vlan30"
+          "br30"
         ];
       };
 

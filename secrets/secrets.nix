@@ -59,6 +59,11 @@ in
     luca-secure-enclave
     estate-breakglass
   ];
+  "tv-wifi-password.age".publicKeys = [
+    router
+    luca-secure-enclave
+    estate-breakglass
+  ];
   "grafana-kiosk-url.age".publicKeys = [
     router
     luca-secure-enclave

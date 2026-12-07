@@ -14,6 +14,7 @@
     ../../modules/router/firewall.nix
     ../../modules/router/dhcp.nix
     ../../modules/router/dns.nix
+    ../../modules/router/wifi.nix
     ../../modules/router/tailscale.nix
     ../../modules/router/monitoring.nix
     ../../modules/router/deadman.nix

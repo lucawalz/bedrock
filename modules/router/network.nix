@@ -24,6 +24,10 @@
         };
         vlanConfig.Id = 30;
       };
+      "10-br30".netdevConfig = {
+        Name = "br30";
+        Kind = "bridge";
+      };
     };
 
     networks = {
@@ -43,6 +47,11 @@
       };
       "30-vlan30" = {
         matchConfig.Name = "vlan30";
+        networkConfig.Bridge = "br30";
+        linkConfig.RequiredForOnline = "no";
+      };
+      "30-br30" = {
+        matchConfig.Name = "br30";
         address = [ "10.30.0.1/24" ];
         linkConfig.RequiredForOnline = "no";
       };
