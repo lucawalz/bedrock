@@ -591,7 +591,7 @@ The keys carry no certificate and do not expire. They are rotated when the Mac i
 3. On the old Mac, pull and run `just deploy-nodes`. It logs in with the old key and installs the new one on every host.
 4. On the new Mac, log in to every host with the new key, then `git mv hosts/common/estate-root-next.pub hosts/common/estate-root.pub`, commit and run `just deploy-nodes`. That deploy logs in with the new key and removes the old one.
 5. Remove the old Mac's `github` and `git-signing` keys from GitHub.
-6. The Mac is a Tailnet Lock signer. Sign the new Mac from the iPhone app, then run `tailscale lock add <new Mac tlpub>` and `tailscale lock remove <old Mac tlpub>` from a signer. Whether the iOS app can run add and remove is unverified; if only the CLI can, run them from the new Mac once the iPhone has signed it.
+6. The Mac is a Tailnet Lock signer. Sign the new Mac from the iPhone: open Sign machine for it on the Machines page of the admin console and scan the QR code on the Mobile tab, or open its signing URL on the iPhone. Adding and removing a signing key needs the CLI on a node whose key is already trusted ([Tailnet Lock](https://tailscale.com/kb/1226/tailnet-lock)), and the iPhone has no CLI, so run `tailscale lock add <new Mac tlpub>` on the old Mac before it is retired, then `tailscale lock remove <old Mac tlpub>` on the new Mac. If the old Mac is already gone, no remaining signer can add the new key; disable Tailnet Lock with a disablement secret from `bedrock-keys` and initialise it again with the new Mac and the iPhone as signers ([Tailnet Lock break-glass](admission-break-glass.md#tailnet-lock)).
 
 The break-glass key is not rotated and stays in `hosts/common/estate-breakglass.pub`.
 
