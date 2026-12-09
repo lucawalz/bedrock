@@ -8,6 +8,7 @@
   };
 
   systemd.services.hostapd = {
+    wantedBy = [ "sys-subsystem-net-devices-wlan0.device" ];
     after = [ "sys-subsystem-net-devices-br30.device" ];
     requires = [ "sys-subsystem-net-devices-br30.device" ];
     restartTriggers = [ config.age.secrets.tv-wifi-password.file ];
