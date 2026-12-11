@@ -8,7 +8,7 @@ spec:
   chart:
     spec:
       chart: kube-prometheus-stack
-      version: "93.4.1"
+      version: "94.5.0"
       sourceRef:
         kind: HelmRepository
         name: prometheus-community
@@ -43,13 +43,13 @@ spec:
           image:
             registry: ghcr.io
             repository: jkroepke/kube-webhook-certgen
-            tag: 1.11.1@sha256:8009b04f9873f7279b5adee37fdd03b6a9aa7b6751d4f69fde2683010e41cd1f
+            tag: 1.11.2@sha256:37829ee2ea964422ab07eaac6b33d81245918173e69f0db9396724f48895672d
     prometheus:
       prometheusSpec:
         image:
           registry: quay.io
           repository: prometheus/prometheus
-          tag: v3.16.0-distroless@sha256:9764044e09eb2c9e1abdb12d0f0188d4efb7384b0262d3c080f0fc59045c89ba
+          tag: v3.17.0-distroless@sha256:733d21052814f68f8d65a336342f7f6e946a9c0575cf5a61da8a5f81dec9dba7
         version: v3.16.0
     alertmanager:
       alertmanagerSpec:
@@ -62,7 +62,7 @@ spec:
       image:
         registry: registry.k8s.io
         repository: kube-state-metrics/kube-state-metrics
-        tag: v2.20.0@sha256:42cfe3723a5f058171c627537fb57a3ea0f26e4380fa18555a95cb1a1b4cfc5b
+        tag: v2.21.0@sha256:f087de8d12aa88c73469aaec9e72371c299bab95ee662144ba7a31ce848b0b47
     prometheus-node-exporter:
       image:
         registry: quay.io
