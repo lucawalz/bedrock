@@ -95,6 +95,11 @@
       "groupName": "paperless-ngx"
     },
     {
+      "description": "Keep Gotenberg on major 8, since paperless-ngx breaks on Gotenberg 9",
+      "matchPackageNames": ["docker.io/gotenberg/gotenberg"],
+      "allowedVersions": "<9"
+    },
+    {
       "description": "Let images from registries that publish no release timestamp pass the release age wait",
       "matchDatasources": ["docker"],
       "minimumReleaseAgeBehaviour": "timestamp-optional"
