@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: zot
-      version: "0.1.135"
+      version: "0.2.0"
       sourceRef:
         kind: HelmRepository
         name: zot
@@ -27,10 +27,10 @@ spec:
     test:
       image:
         repository: docker.io/library/alpine
-        tag: "3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf"
+        tag: "3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc"
     image:
       repository: ghcr.io/project-zot/zot
-      tag: v2.1.23@sha256:9d3de83ac2099e6f4843045b4c9b65b7e8baf40f92d28f54906dee9d4d390fd7
+      tag: v2.1.24@sha256:d8e106547699efc16c0267d7ff29efd7b17d93ecfc8c3b4d76437c2a690d9030
     service:
       type: ClusterIP
       port: 5000
