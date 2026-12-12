@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: traefik
-      version: "41.4.0"
+      version: "43.1.0"
       sourceRef:
         kind: HelmRepository
         name: traefik
@@ -121,7 +121,7 @@ spec:
     image:
       registry: docker.io
       repository: traefik
-      tag: v3.7.13@sha256:24841fe2de7304c149343d877d2923b4c8800a38ba015dea9174c23b20e344a0
+      tag: v3.8.1@sha256:e7db1d52872c35deece0a5094549bd49ff8f63f940b88b92b9fc6a48a80c729a
   install:
     crds: Skip
     strategy:
