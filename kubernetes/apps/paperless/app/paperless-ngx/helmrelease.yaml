@@ -29,13 +29,8 @@ spec:
         strategy: Recreate
         annotations:
           reloader.stakater.com/auto: "true"
-        labels:
-          app.kubernetes.io/name: paperless-ngx
-          app.kubernetes.io/instance: paperless-ngx
         pod:
           labels:
-            app.kubernetes.io/name: paperless-ngx
-            app.kubernetes.io/instance: paperless-ngx
             bedrock.io/postgres-client: "true"
         containers:
           app:
@@ -87,34 +82,13 @@ spec:
             probes:
               liveness:
                 enabled: true
-                custom: true
-                spec:
-                  tcpSocket:
-                    port: 8000
-                  initialDelaySeconds: 0
-                  periodSeconds: 10
-                  timeoutSeconds: 1
-                  failureThreshold: 3
               readiness:
                 enabled: true
-                custom: true
-                spec:
-                  tcpSocket:
-                    port: 8000
-                  initialDelaySeconds: 0
-                  periodSeconds: 10
-                  timeoutSeconds: 1
-                  failureThreshold: 3
               startup:
                 enabled: true
-                custom: true
                 spec:
-                  tcpSocket:
-                    port: 8000
-                  initialDelaySeconds: 0
-                  periodSeconds: 5
-                  timeoutSeconds: 1
                   failureThreshold: 30
+                  periodSeconds: 5
             resources:
               requests:
                 cpu: 100m
