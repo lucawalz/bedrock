@@ -47,7 +47,7 @@ A rebuild from git only reproduces the cluster if git names exact versions. Floa
 | Loki, Tempo and Alloy | `loki`, `tempo`, `alloy`, `docker.io/grafana/loki`, `docker.io/grafana/tempo`, `docker.io/grafana/alloy` |
 | Flagger | `flagger`, `ghcr.io/fluxcd/flagger` |
 | Job runtime | `python` |
-| Paperless | `paperless-ngx`, `ghcr.io/paperless-ngx/paperless-ngx`, `docker.io/icereed/paperless-gpt` |
+| Paperless | `ghcr.io/paperless-ngx/paperless-ngx`, `docker.io/icereed/paperless-gpt` |
 | LiteLLM | `ghcr.io/berriai/litellm` |
 | Open WebUI | `open-webui`, `ghcr.io/open-webui/open-webui` |
 | ntfy | `docker.io/binwiederhier/ntfy` |
