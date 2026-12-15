@@ -4,5 +4,6 @@ metadata:
   name: open-webui
   namespace: flux-system
 spec:
-  interval: 1h
-  url: https://helm.openwebui.com/
+  type: oci
+  interval: 24h
+  url: oci://ghcr.io/open-webui/helm-charts
