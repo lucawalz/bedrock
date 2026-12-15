@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: ollama
-      version: "1.95.0"
+      version: "1.97.0"
       sourceRef:
         kind: HelmRepository
         name: ollama
@@ -58,7 +58,7 @@ spec:
         memory: "16Gi"
     image:
       repository: docker.io/ollama/ollama
-      tag: 0.40.17@sha256:ccc42bcd3d5fcf7ab0d532b300382154e1a4da56fc666bdb313b78ebdd912754
+      tag: 0.40.22@sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06
     tests:
       enabled: false
     serviceAccount:
