@@ -22,7 +22,7 @@ luks_passphrase_bytes=16
 private_mode=600
 system_dir_mode=755
 
-openssl version | grep -q '^OpenSSL [3-9]' || { echo "openssl must be OpenSSL 3 or later, got: $(openssl version)" >&2; exit 1; }
+grep -q '^OpenSSL [3-9]' < <(openssl version) || { echo "openssl must be OpenSSL 3 or later, got: $(openssl version)" >&2; exit 1; }
 [ -d "$stick" ] || { echo "$stick is not mounted; plug in the bedrock-keys stick or set BEDROCK_STICK_ROOT" >&2; exit 1; }
 [ -f "$root_cert" ] || { echo "$root_cert is missing; the tokens pin its hash" >&2; exit 1; }
 mkdir "$out" || { echo "$out already exists; keys are generated once per rebuild, so move it aside first" >&2; exit 1; }

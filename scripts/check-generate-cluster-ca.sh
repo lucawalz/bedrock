@@ -67,7 +67,7 @@ ca_hash="$(k3s_ca_hash "$work/stick/k3s-root-ca/root-ca.pem")"
   || fail "k3s-token.age was not re-pinned to the root CA with its password kept"
 [ "$(age -d -i "$work/identity.txt" "$repo/secrets/k3s-agent-token.age")" = "K10$ca_hash::node:$agent_password" ] \
   || fail "k3s-agent-token.age was not re-pinned to the root CA with its password kept"
-age -d -i "$work/identity.txt" "$repo/secrets/k3s-ca.age" | "$real_tar" -t | grep -qx server-ca.crt || fail "k3s-ca.age does not hold the CA tarball"
+grep -qx server-ca.crt < <(age -d -i "$work/identity.txt" "$repo/secrets/k3s-ca.age" | "$real_tar" -t) || fail "k3s-ca.age does not hold the CA tarball"
 
 printf 'not a token\n' | age -r "$recipient" -o "$repo/secrets/k3s-agent-token.age"
 snapshot > "$work/before"

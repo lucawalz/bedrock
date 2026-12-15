@@ -69,7 +69,7 @@ check_index() {
 
   missing_from_index=""
   for f in $records; do
-    if ! printf '%s\n' "$linked" | grep -qxF "$f"; then
+    if ! grep -qxF "$f" <<< "$linked"; then
       missing_from_index="$missing_from_index$f"$'\n'
     fi
   done

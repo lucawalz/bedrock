@@ -95,8 +95,8 @@ cleared="$(grep -n -m 1 '^pbcopy $' "$work/log" | cut -d: -f1)"
 [ -n "$cleared" ] && [ "$cleared" -gt "$(line_of '^nixos-anywhere')" ] && [ "$cleared" -lt "$(line_of 'enroll-keys')" ] \
   || fail "the clipboard was not cleared between nixos-anywhere and the Secure Boot enrolment"
 if grep -qF "$passphrase" "$work/output"; then fail "the install printed the passphrase"; fi
-grep -o -e '^nixos-anywhere' -e 'cp -a /mnt/var/lib/sbctl /var/lib/sbctl' -e 'sbctl enroll-keys --microsoft' -e 'systemctl reboot' "$work/log" \
-  | tr '\n' ' ' | grep -qx 'nixos-anywhere cp -a /mnt/var/lib/sbctl /var/lib/sbctl sbctl enroll-keys --microsoft systemctl reboot ' \
+grep -qx 'nixos-anywhere cp -a /mnt/var/lib/sbctl /var/lib/sbctl sbctl enroll-keys --microsoft systemctl reboot ' \
+  < <(grep -o -e '^nixos-anywhere' -e 'cp -a /mnt/var/lib/sbctl /var/lib/sbctl' -e 'sbctl enroll-keys --microsoft' -e 'systemctl reboot' "$work/log" | tr '\n' ' ') \
   || fail "the install, copy of the stick bundle, Secure Boot enrolment and reboot did not run in that order"
 grep 'sbctl\|systemctl reboot' "$work/log" | grep -v "ControlPath=/tmp/install-node\." \
   && fail "an installer command does not reuse the control master"
@@ -142,8 +142,9 @@ run "$enrol" "$node" || { cat "$work/output" >&2; fail "a valid enrolment failed
 if grep -qF "$recovery_key" "$work/output"; then fail "the enrolment printed the recovery key"; fi
 grep -q -- "--tpm2-device=auto --tpm2-pcrs=$tpm2_policy $root_device" "$work/log" || fail "the TPM was not enrolled with $tpm2_policy"
 [ "$(grep -c "^stdin=$passphrase\$" "$work/log")" = 3 ] || fail "the passphrase was not handed to each cryptenroll on stdin"
-grep -o -e 'tpm2-device' -e 'recovery-key' -e 'luksDump' -e 'wipe-slot=password' "$work/log" | tr '\n' ' ' \
-  | grep -Eqx '(luksDump )?tpm2-device recovery-key luksDump wipe-slot=password ' || fail "the password slot was not wiped last"
+grep -Eqx '(luksDump )?tpm2-device recovery-key luksDump wipe-slot=password ' \
+  < <(grep -o -e 'tpm2-device' -e 'recovery-key' -e 'luksDump' -e 'wipe-slot=password' "$work/log" | tr '\n' ' ') \
+  || fail "the password slot was not wiped last"
 grep '^ssh ' "$work/log" | grep -v -e "StrictHostKeyChecking=yes" -e ' -O exit ' && fail "an enrolment ssh call does not pin the host key"
 
 refused "an existing recovery file" "$enrol" "$node"

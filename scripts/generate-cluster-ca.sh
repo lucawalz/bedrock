@@ -36,7 +36,7 @@ tarball_members=(
   server-ca.key server-ca.crt
 )
 
-openssl version | grep -q '^OpenSSL [3-9]' || { echo "openssl must be OpenSSL 3 or later, got: $(openssl version)" >&2; exit 1; }
+grep -q '^OpenSSL [3-9]' < <(openssl version) || { echo "openssl must be OpenSSL 3 or later, got: $(openssl version)" >&2; exit 1; }
 [ -n "${BEDROCK_RAM_DISK:-}" ] && [ -d "$BEDROCK_RAM_DISK" ] ||
   { echo "BEDROCK_RAM_DISK is not set to an existing directory; run just rekey-secrets, which sets it to its RAM disk" >&2; exit 1; }
 [ -d "$(dirname "$root_ca_dir")" ] ||

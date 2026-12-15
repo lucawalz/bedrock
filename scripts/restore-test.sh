@@ -435,8 +435,8 @@ attempt_failed_to_unlock() {
   case "$(attempt_phase "$name")" in
     Running | Succeeded) fail "pod $name mounted the restored volume with a wrong key" ;;
   esac
-  kubectl get events -n "$LONGHORN_PVC_NAMESPACE" --field-selector "involvedObject.name=$name,reason=FailedMount" \
-    -o jsonpath='{.items[*].message}' | grep -qi 'luksOpen\|passphrase'
+  grep -qi 'luksOpen\|passphrase' < <(kubectl get events -n "$LONGHORN_PVC_NAMESPACE" \
+    --field-selector "involvedObject.name=$name,reason=FailedMount" -o jsonpath='{.items[*].message}')
 }
 
 attempt_finished() {

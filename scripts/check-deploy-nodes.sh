@@ -117,7 +117,7 @@ grep -q "could not log in to the router" "$work/output" || fail "a failed router
 warnings="$(FAKE_LOG="$work/log" FAKE_FAIL_ON=none FAKE_KERNEL=b FAKE_VOLUME="attached|healthy" PATH="$work/bin:$PATH" \
   VOLUME_TIMEOUT_SECONDS=1 ROUTER_TIMEOUT_SECONDS=1 POLL_SECONDS=1 SHORT_TMPDIR="$work" bash "$script" 2>&1 >/dev/null)"
 [ "$(printf '%s\n' "$warnings" | grep -c '^WARNING: .* older kernel')" = 4 ] || fail "differing kernels did not warn once per host"
-printf '%s\n' "$warnings" | grep -q '^WARNING: worker-1 ' || fail "kernel warning does not name the host"
+grep -q '^WARNING: worker-1 ' <<< "$warnings" || fail "kernel warning does not name the host"
 
 warnings="$(FAKE_LOG="$work/log" FAKE_FAIL_ON=none FAKE_VOLUME="attached|healthy" PATH="$work/bin:$PATH" \
   VOLUME_TIMEOUT_SECONDS=1 ROUTER_TIMEOUT_SECONDS=1 POLL_SECONDS=1 SHORT_TMPDIR="$work" bash "$script" 2>&1 >/dev/null)"

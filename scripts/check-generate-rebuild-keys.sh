@@ -70,7 +70,7 @@ agent_token="$(cat "$out/k3s-agent-token")"
 [ -s "$out/luks-install-passphrase" ] || fail "luks-install-passphrase is empty"
 
 for host in "${hosts[@]}"; do
-  ssh-keygen -l -f "$out/hosts/$host/etc/ssh/ssh_host_ed25519_key" | grep -q '(ED25519)$' || fail "$host host key is not ed25519"
+  grep -q '(ED25519)$' < <(ssh-keygen -l -f "$out/hosts/$host/etc/ssh/ssh_host_ed25519_key") || fail "$host host key is not ed25519"
   [ "$(ssh-keygen -y -f "$out/hosts/$host/etc/ssh/ssh_host_ed25519_key" | cut -d' ' -f2)" = \
     "$(cut -d' ' -f2 "$out/hosts/$host/etc/ssh/ssh_host_ed25519_key.pub")" ] || fail "$host public key does not match its private key"
 done
@@ -81,7 +81,7 @@ for node in "${nodes[@]}"; do
     || fail "$node GUID is not a lowercase UUID without a newline"
   for key in "${secure_boot_keys[@]}"; do
     [ "$(head -n 1 "$bundle/keys/$key/$key.key")" = "-----BEGIN PRIVATE KEY-----" ] || fail "$node $key.key is not PKCS#8 PEM"
-    openssl x509 -in "$bundle/keys/$key/$key.pem" -noout -text | grep -q "Public-Key: ($secure_boot_rsa_bits bit)" \
+    grep -q "Public-Key: ($secure_boot_rsa_bits bit)" < <(openssl x509 -in "$bundle/keys/$key/$key.pem" -noout -text) \
       || fail "$node $key.pem is not an RSA $secure_boot_rsa_bits certificate"
     [ "$(openssl pkey -in "$bundle/keys/$key/$key.key" -pubout)" = "$(openssl x509 -in "$bundle/keys/$key/$key.pem" -noout -pubkey)" ] \
       || fail "$node $key.key does not match $key.pem"
