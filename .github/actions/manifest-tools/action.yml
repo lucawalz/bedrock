@@ -8,7 +8,7 @@ runs:
       shell: bash
       env:
         # renovate: datasource=github-releases depName=mikefarah/yq
-        YQ_VERSION: v4.54.3
+        YQ_VERSION: v4.55.1
         YQ_SHA256: 129534601871538efe0ba4c5e62a34fb1d5f469bcb975c4fddeb467d82974973
       run: |
         curl -sSfL -o "$RUNNER_TEMP/yq" \
