@@ -62,10 +62,14 @@ etcd() {
 etcd "$fresh_seconds" || fail "a fresh snapshot failed without --max-age: $(cat "$work/output")"
 etcd "$fresh_seconds" --max-age 2h || fail "a 1h old snapshot failed --max-age 2h: $(cat "$work/output")"
 grep -q 'within --max-age 2h' "$work/output" || fail "a passing --max-age check printed no age"
+etcd "$fresh_seconds" --max-age 180m || fail "a 1h old snapshot failed --max-age 180m: $(cat "$work/output")"
 etcd "$stale_seconds" || fail "a 3h old snapshot failed without --max-age"
 if etcd "$stale_seconds" --max-age 2h; then fail "a 3h old snapshot passed --max-age 2h"; fi
 grep -q 'older than --max-age 2h' "$work/output" || fail "a stale snapshot did not name --max-age: $(cat "$work/output")"
-etcd "$stale_seconds" --max-age 180m || fail "a 3h old snapshot failed --max-age 180m"
+sed -n '/^within_max_age() {$/,/^}$/p' "$script" > "$work/within-max-age.sh"
+[ -s "$work/within-max-age.sh" ] || fail "$script defines no within_max_age function"
+bash -c ". scripts/lib/common.sh; . '$work/within-max-age.sh'; max_age=180m max_age_seconds=$stale_seconds within_max_age snapshot $stale_seconds" > /dev/null \
+  || fail "a 3h old snapshot failed --max-age 180m"
 if etcd "$stale_seconds" --max-age 10799s; then fail "a 3h old snapshot passed --max-age 10799s"; fi
 if etcd "$expired_seconds" --max-age 1d; then fail "a 14h old snapshot passed the 13h drill limit under --max-age 1d"; fi
 
