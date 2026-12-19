@@ -43,6 +43,16 @@
     },
     {
       "customType": "regex",
+      "description": "Keep the Prometheus Operator version field beside an image tag on that tag's release",
+      "managerFilePatterns": ["/^kubernetes/.+/helmrelease\\.yaml$/"],
+      "matchStrings": [
+        "registry:\\s*quay\\.io\\s+repository:\\s*(?<depName>prometheus/(?:prometheus|alertmanager))\\s+tag:[^\\n]*\\n\\s+version:\\s*(?<currentValue>v\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "quay.io/{{{depName}}}",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
       "description": "Track the CRD schema catalog commit pinned for kubeconform",
       "managerFilePatterns": ["/^\\.github/actions/manifest-tools/action\\.yml$/"],
       "matchStrings": ["CRDS_CATALOG_COMMIT:\\s*(?<currentDigest>[0-9a-f]{40})"],
@@ -107,6 +117,12 @@
     {
       "description": "Keep OCI chart references on their version, since a HelmRelease chart takes no digest",
       "matchDepTypes": ["HelmChart"],
+      "pinDigests": false
+    },
+    {
+      "description": "Keep the Prometheus Operator version field a bare version, since it is not an image reference",
+      "matchManagers": ["custom.regex"],
+      "matchDepNames": ["quay.io/prometheus/prometheus", "quay.io/prometheus/alertmanager"],
       "pinDigests": false
     },
     {
@@ -191,7 +207,7 @@
     },
     {
       "description": "Ship prometheus-operator-crds with kube-prometheus-stack, whose operator minor is the crds major",
-      "matchManagers": ["flux"],
+      "matchManagers": ["flux", "custom.regex"],
       "matchPackageNames": [
         "/^kube-prometheus-stack$/",
         "/^prometheus-operator-crds$/",
