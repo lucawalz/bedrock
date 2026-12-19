@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: app-template
-      version: "5.3.0"
+      version: "5.4.0"
       sourceRef:
         kind: HelmRepository
         name: bjw-s
@@ -36,7 +36,7 @@ spec:
           app:
             image:
               repository: ghcr.io/berriai/litellm
-              tag: 1.111.0@sha256:ce00096d012719d58c52cecfa373f7c6256dd1b0ff08f6fa607e10e9628f1f46
+              tag: 1.114.2@sha256:bbd6a42197374609fba9da8ca2e4a48d96cae2c60662d94ecd4627fe3481bec3
             args:
               - --config
               - /app/config.yaml
