@@ -129,7 +129,7 @@ jobs:
 
       - name: Install kyverno CLI
         env:
-          # renovate: datasource=github-releases depName=kyverno/kyverno
+          # renovate: datasource=github-release-attachments depName=kyverno/kyverno
           KYVERNO_VERSION: v1.20.0
           KYVERNO_SHA256: 06b8f3ca7b5626473be8fb4d343ad54ab84e317142766f72420e7d44b80942e2
         run: |
@@ -155,7 +155,7 @@ jobs:
 
       - name: Install promtool
         env:
-          # renovate: datasource=github-releases depName=prometheus/prometheus
+          # renovate: datasource=github-release-attachments depName=prometheus/prometheus
           PROMETHEUS_VERSION: v3.17.0
           PROMETHEUS_SHA256: 9a73a05033c76ccec9dba2285eabdd897d347186908fa79417356f915fdb9427
         run: |
@@ -196,7 +196,7 @@ jobs:
 
       - name: Install flux
         env:
-          # renovate: datasource=github-releases depName=fluxcd/flux2
+          # renovate: datasource=github-release-attachments depName=fluxcd/flux2
           FLUX_VERSION: v2.10.2
           FLUX_SHA256: bb8d4e122bbd22224ecbbd519e0ef65d74e2468410f4293ad56926d1db769544
         run: |

@@ -7,7 +7,7 @@ runs:
     - name: Install yq
       shell: bash
       env:
-        # renovate: datasource=github-releases depName=mikefarah/yq
+        # renovate: datasource=github-release-attachments depName=mikefarah/yq
         YQ_VERSION: v4.55.1
         YQ_SHA256: 6e92be74575f4a03255b0aff9f7fcba37071a26c955387d4f62ca21ed4e190e9
       run: |
@@ -42,7 +42,7 @@ runs:
     - name: Install kubeconform
       shell: bash
       env:
-        # renovate: datasource=github-releases depName=yannh/kubeconform
+        # renovate: datasource=github-release-attachments depName=yannh/kubeconform
         KUBECONFORM_VERSION: v0.8.0
         KUBECONFORM_SHA256: 9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883
       run: |
