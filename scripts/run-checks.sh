@@ -38,7 +38,7 @@ start() {
     wait -n || true
   done
   names+=("$name")
-  ( "$@" > "$work/logs/${#names[@]}.log" 2>&1; echo "$?" > "$work/logs/${#names[@]}.rc" ) &
+  ( rc=0; "$@" > "$work/logs/${#names[@]}.log" 2>&1 || rc=$?; echo "$rc" > "$work/logs/${#names[@]}.rc" ) &
 }
 
 start check-manifests.sh bash scripts/check-manifests.sh "$schemas" "$rendered"
