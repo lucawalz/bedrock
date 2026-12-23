@@ -2,24 +2,11 @@
 
 Date: 2026-11-07
 
-## Status
+Two tools hold secrets because their consumers run at different times. A host needs its join token, tailnet key and backup credentials before Kubernetes exists, so agenix encrypts them to each machine's SSH host key in this repository. The cluster needs Secrets that Flux can apply, so SOPS files live in a separate private repository that Flux decrypts. This repository is public, and ciphertext published once cannot be recalled when a key leaks or a cipher ages. The one exception is the deploy key that lets Flux read the private repository. Decryption rests on two keys, one in the Secure Enclave of the admin Mac and one held offline and in the cluster.
 
-Accepted
+## Rejected
 
-## Context
-
-Hosts and the cluster consume secrets at different times. A host needs its join token, tailnet auth key and backup credentials before K3s exists. The cluster needs Kubernetes Secrets that Flux can apply. This repository is public, so ciphertext of cluster secrets is kept out of it. Its history still holds older SOPS ciphertext encrypted to retired keys.
-
-## Decision
-
-- Host secrets are agenix files in `secrets/`, encrypted to the SSH host key of each machine that needs them and to two admin recipients, the `age-plugin-se` identity in the Secure Enclave of the admin Mac and the break-glass key on the offline medium, as listed in `secrets/secrets.nix`. They are decrypted at activation into `/run/agenix`.
-- Cluster secrets are SOPS files encrypted to two age recipients and kept in the private `bedrock-secrets` repository. Flux pulls it as its own GitRepository, and the `cluster-secrets` Kustomization decrypts it with the `sops-age` Secret that `just bootstrap` creates.
-- `just new-secret <app>` creates an app's SOPS files in `bedrock-secrets` from the same layout the scaffold expects ([0013](0013-keep-each-app-self-contained-and-scaffold-new-ones.md)).
-- Machine secrets such as client secrets, cookie secrets and database passwords are generated straight into SOPS files and never printed.
-- The recipients are an `age-plugin-se` identity in the Secure Enclave of the admin Mac and the cluster key, held on the encrypted offline medium described in [0004](0004-keep-a-stable-cluster-ca-under-an-offline-root.md) and in the `sops-age` Secret. A recipient is removed with `sops rotate`, not `sops updatekeys`.
-
-## Consequences
-
-- A leak of this repository exposes no current cluster secret. New cluster secrets live only in `bedrock-secrets`. The history holds 2025 and 2026-06 SOPS ciphertext encrypted to retired keys (`age1t3ce...`, `age16s0zny...`); every credential behind it was rotated in November 2026 and the old cluster key is retired.
-- A rebuild needs both repositories and the age key; without the key, every cluster Secret has to be recreated by hand.
-- Two secret systems have to be learned, each matched to the stage at which its consumer runs.
+- Sealed Secrets: it covers cluster secrets only, so hosts would still need a second tool.
+- Vault: a service to run, secure and keep available, which one operator does not need.
+- Cluster ciphertext in this public repository: every secret ever committed becomes readable the moment the key is exposed.
+- Making this repository private: it exists to be read.

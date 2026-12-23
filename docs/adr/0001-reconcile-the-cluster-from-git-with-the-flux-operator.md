@@ -2,25 +2,10 @@
 
 Date: 2026-11-07
 
-## Status
+Flux applies everything in the cluster from this repository and the private secrets repository, and the Flux Operator installs Flux itself from a declared instance. Anything changed by hand is temporary, and a lost cluster is rebuilt from git with a bootstrap script and the offline keys. Order comes from declared dependencies between Kustomizations, because a cold start exposes gaps that a running cluster hides. A failed upgrade is retried, never rolled back: a rollback has no target when the first install fails, which stranded releases on the first cold rebuild, and a visible stall is safer than an automatic rollback in the middle of an upgrade of a stateful component. Recovery is a fix in git.
 
-Accepted
+## Rejected
 
-## Context
-
-The cluster is meant to be rebuildable from this repository alone. The rebuild in November 2026 was its first cold bootstrap, and a cold start exposes ordering faults that a long-running cluster hides: custom resources applied before their CRDs, Helm installs that fail once and then strand, and a Git source that cannot resolve its host before cluster DNS exists.
-
-## Decision
-
-- Flux v2 runs under the Flux Operator. The `FluxInstance` in `kubernetes/clusters/home/flux-operator/instance` pins the Flux minor line, lists the controllers, and syncs `kubernetes/clusters/home` from `main`. The `StrictPostBuildSubstitutions` feature gate is on, so a missing substitution variable fails the build instead of rendering an empty string.
-- `just bootstrap` seeds a fresh cluster. It applies CoreDNS first, because k3s runs with `--disable=coredns` and Flux cannot fetch git without DNS, then installs the operator chart, applies the `FluxInstance`, and creates the SOPS age key Secret and the sync deploy key. From then on the repository is the only way state reaches the cluster.
-- The Flux Kustomizations in `kubernetes/clusters/home/config/` are grouped into files for reading only. `dependsOn` alone decides order: each Kustomization depends on the sources, secrets and namespaces it consumes and on the Kustomization that installs the CRDs its objects need. CRD-only charts reconcile in `cluster-crds` ahead of their consumers. `scripts/check-crd-order.sh` and `scripts/check-crd-charts.sh` guard this in CI.
-- Every HelmRelease uses the `RetryOnFailure` strategy for both install and upgrade. A rollback remediation has no target when the first install fails, which stranded releases on the cold start; retrying the same revision converges once the cause clears. `scripts/check-helmrelease-remediation.sh` fails CI on any HelmRelease without it.
-- Kustomizations that hold Jobs whose spec changes set `force: true`, since a Job pod template is immutable.
-- Flux error events go to ntfy through notification-controller Alerts.
-
-## Consequences
-
-- A cold bootstrap converges without manual steps beyond `just bootstrap` and the offline keys.
-- A failed upgrade is not rolled back. It keeps retrying until the fix lands in git, which is the intended way to recover.
-- The age key and the deploy key are the inputs a rebuild needs that the repository cannot hold.
+- Argo CD: it brings its own UI, resource types and a heavier presence than one operator needs.
+- Plain `flux bootstrap`: it leaves a frozen install, where every controller change is regenerated and committed by hand.
+- Automatic rollback of failed releases: it fails on first installs and leaves stateful components in a worse state than a stall.
