@@ -34,7 +34,7 @@ spec:
             args:
               - gotenberg
               - --chromium-disable-javascript=true
-              - --chromium-allow-list=file:///tmp/.*
+              - --chromium-allow-list=^file:///tmp/.*
             resources:
               requests:
                 cpu: 50m
