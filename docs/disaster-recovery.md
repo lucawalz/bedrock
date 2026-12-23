@@ -67,6 +67,8 @@ The barman archive under `bedrock-postgres/postgres-2026-11-encrypted/` and ever
 
 Once a month, `just offline-backup <mountpoint>` copies the newest dumps, etcd snapshot and Longhorn backups to `<mountpoint>/bedrock-offline/<UTC time>/<bucket>/`, in the bucket layout ([ADR 0012](adr/0012-back-up-off-site-to-cloudflare-r2-and-test-restores.md)). The etcd snapshot is plaintext apart from Secrets, so the target is an encrypted volume. With one offline medium (decided 2026-11-09), the copy goes onto the `bedrock-keys` stick next to the keys: `just offline-backup /Volumes/bedrock-keys`. Losing the stick loses the keys and the copy together, and whoever opens it holds both. Older copies are deleted when the next one no longer fits. To restore from it, upload a bucket folder with `rclone copy` into a new, empty bucket and point the consumer at that bucket; the copied dumps decrypt with the same key, and the Longhorn backups are LUKS ciphertext that needs `longhorn-crypto`. A copied `volume.cfg` may name a newer backup than the one copied when a backup finished during the copy, so the restore names the backup explicitly, from the copied `backups/backup_<name>.cfg`.
 
+R2 stays the target once the data outgrows the 10 GB free tier, and the overage is paid. A Cloudflare budget alert is the guard.
+
 Ollama models and the zot cache are refetched, never backed up. The Postgres instances carry Longhorn snapshots but no Longhorn backup, since barman-cloud covers them.
 
 ## The measured rebuild
@@ -175,7 +177,11 @@ This is the procedure as run on 2026-11-06, with the fixes in place. It wipes th
 2. Run `just bootstrap` ([README](../README.md#flux)). It writes the break-glass kubeconfig to the stick and runs every step with it, applies CoreDNS, installs the flux-operator chart, applies the `FluxInstance`, creates `sops-age` and the sync deploy key, and waits for the `FluxInstance`.
 3. Let `just bootstrap` register the printed public key as the read-only deploy key `flux-home-cluster` (or add it by hand with Allow write access unchecked), and delete the previous cluster's key. Nothing in the cluster writes to git.
 4. Open `https://id.syslabs.dev/setup` as soon as Pocket ID runs and register the admin passkey; the claim page is open to the home LAN until then. In the Pocket ID admin UI, mark the admin email as verified. oauth2-proxy rejects an unverified email, and every forward-auth login answers 500 until this is done ([ADR 0010](adr/0010-sign-in-through-pocket-id-and-oauth2-proxy.md)). Then run `just kubeconfig` and `kubectl --context bedrock get nodes`; the passkey login proves the Pocket ID path before the stick goes back in the drawer.
-5. Check that the public DNS records for `chat.syslabs.dev` and `lucawalz.dev` still point at the tunnel. They are made by hand in the Cloudflare dashboard.
+5. Check that the public DNS records for `chat.syslabs.dev` and `lucawalz.dev` still point at the tunnel. They are made by hand in the Cloudflare dashboard. The Cloudflare Access application is made there too, and this is its only written copy:
+   - a self-hosted application named `chat` for `chat.syslabs.dev`
+   - one Allow policy named `MFA` with a session duration of 6 hours, which includes one email address and requires the GitHub login method
+
+   Cloudflare does not check a second factor. It comes from the two-factor setting of the GitHub account.
 6. Watch `flux get kustomizations -A` and `flux get helmreleases -A` until everything is Ready. Any stall gets a root-cause fix in git, never a live patch.
 
 ### Cold-start behaviour to expect
@@ -274,6 +280,14 @@ kubectl -n longhorn-system delete replicas.longhorn.io <replica>
 The volume then attaches with its data untouched; wait until `kubectl -n postgres get cluster postgres` shows 3 ready instances before the next node.
 
 On 2026-11-27 a cordon alone caused the same denial with a complete copy. With `node-drain-policy` at `block-for-eviction-if-contains-last-replica`, cordoning the node made Longhorn copy the single replica of a strict-local volume onto the same node; the copy finished rebuilding, both replicas showed `RW` in the engine's `status.replicaModeMap`, and neither looked empty. In that case delete the newer replica by `metadata.creationTimestamp`. Setting `node-drain-policy` to `always-allow` before cordoning a node that holds a strict-local Postgres volume, and back afterwards, prevents the copy, as step 2 of [Longhorn upgrades](#longhorn-upgrades) does.
+
+## Replacing or renaming a node
+
+These steps come from the rename of the control plane node on 2026-09-07:
+
+1. Before deleting the Node object of a server, remove its etcd role label with `kubectl label node <node> node-role.kubernetes.io/etcd-`. With the label in place K3s tries to remove the only etcd member, and the Node hangs in `Terminating`.
+2. After a rename, restart K3s on both workers. Flannel added no forwarding entry for the new name until then, and every connection between nodes timed out.
+3. Delete pods that were created during the change. The new Node object gets a new pod subnet, so their addresses no longer route.
 
 ## Full rebuild from git with disk encryption
 
@@ -410,6 +424,17 @@ Reset and set up the TL-SG108PE while everything is down, before the router: the
    ```
    ssh root@router.tail26ab10.ts.net ip addr del 192.168.0.10/24 dev end0
    ```
+
+The devices are plugged in as follows. Ports 1 to 4 supply PoE.
+
+| Port | Device |
+| --- | --- |
+| 1 | Speedport uplink, home LAN |
+| 2 | Raspberry Pi router, trunk and PoE |
+| 3 to 5 | spare |
+| 6 | control-plane-1 |
+| 7 | worker-1 |
+| 8 | worker-2 |
 
 The switch is done when the Mac reaches `192.168.2.212` and the Pi trunk carries VLAN 20 and 30. It runs firmware 1.0.1 Build 20260929 since 2026-11-25. A firmware update reboots the switch and cuts all three nodes off from each other for several minutes, about four on 2026-11-25. The isolated Postgres primary shuts itself down and CloudNativePG promotes a standby once the network returns, so a switch update means one failover and a short Pocket ID crashloop.
 
@@ -548,6 +573,8 @@ Cluster secrets live in `bedrock-secrets` under `clusters/home/` (`platform/`, `
 - Secrets that exist at both ends need their sync Job run again after the push: `pocket-id-clients`, `litellm-keys`, `paperless-gpt-access` and `grafana-public-dashboard`. Each Job removes itself an hour after it finishes; delete a finished one that remains and reconcile its Flux Kustomization so Flux recreates it. The kiosk dashboard URL is in `grafana-public-dashboard` and in `secrets/grafana-kiosk-url.age`, so both change together.
 - The Grafana admin password lives in Grafana's database. Set it with `grafana cli admin reset-admin-password --password-from-stdin` in the pod, with the new value from the Secret.
 - The Postgres SSE-C key: add the new key to the stick and under a new name in `postgres-backup-s3`, for example `SSE_CUSTOMER_KEY_<yyyy>_<mm>`, and push `bedrock-secrets`. Then move `sseCustomerKey.key` in `kubernetes/infrastructure/configs/cnpg/objectstore.yaml` and both `serverName` entries in `cnpg-cluster.yaml` to the new key and a new server name in one commit. Changing the value under the existing name instead makes the archiver write the old prefix with the new key, which leaves that archive readable with neither key. Take the first base backup once the first WAL segment has landed under the new prefix, run `just restore-test postgres`, then delete the old prefix and remove the old key from the Secret and the stick.
+- The Prometheus service account token: delete the Secret `kube-prometheus-stack-prometheus-token` in `monitoring`, then run `flux reconcile helmrelease kube-prometheus-stack -n monitoring --force`. Without `--force` the values are unchanged, Helm runs no upgrade and the Secret stays missing.
+- The ntfy token of Grafana, Secret `ntfy-grafana` in `monitoring`: restart Grafana after the change, because it reads the token only when it provisions at startup.
 - The deploy key for `bedrock-secrets`: create a new key, add it on GitHub as read-only, `sops set` it into `kubernetes/clusters/home/bootstrap-secrets/bedrock-secrets-git-auth.sops.yaml`, push, confirm the Flux fetch succeeds, then delete the old key on GitHub.
 
 ## Admin SSH keys
@@ -592,6 +619,7 @@ The keys carry no certificate and do not expire. They are rotated when the Mac i
 4. On the new Mac, log in to every host with the new key, then `git mv hosts/common/estate-root-next.pub hosts/common/estate-root.pub`, commit and run `just deploy-nodes`. That deploy logs in with the new key and removes the old one.
 5. Remove the old Mac's `github` and `git-signing` keys from GitHub.
 6. The Mac is a Tailnet Lock signer. Sign the new Mac from the iPhone: open Sign machine for it on the Machines page of the admin console and scan the QR code on the Mobile tab, or open its signing URL on the iPhone. Adding and removing a signing key needs the CLI on a node whose key is already trusted ([Tailnet Lock](https://tailscale.com/kb/1226/tailnet-lock)), and the iPhone has no CLI, so run `tailscale lock add <new Mac tlpub>` on the old Mac before it is retired, then `tailscale lock remove <old Mac tlpub>` on the new Mac. If the old Mac is already gone, no remaining signer can add the new key; disable Tailnet Lock with a disablement secret from `bedrock-keys` and initialise it again with the new Mac and the iPhone as signers ([Tailnet Lock break-glass](admission-break-glass.md#tailnet-lock)).
+7. Set `macbook` in `tailscale/policy.hujson` to the tailnet address of the new Mac before the old device is removed, and paste the policy into the admin console. The policy tests run on every save, and an address that no device holds fails each `accept` test, so no change can be saved.
 
 The break-glass key is not rotated and stays in `hosts/common/estate-breakglass.pub`.
 
@@ -617,7 +645,8 @@ ssh -i /Volumes/bedrock-keys/bedrock/ssh/estate-breakglass root@control-plane-1.
 Flannel runs over `tailscale0` on all three nodes ([ADR 0003](adr/0003-run-k3s-as-one-server-and-two-agents-on-the-tailnet.md)).
 
 - A reinstalled host can carry a stale `/var/lib/tailscale/tailscaled.state` that points at another control server; `tailscaled-autoconnect` then times out. Move the state file aside before the switch.
-- A NixOS activation that restarts tailscaled takes `tailscale0` down and can leave `flannel.1` bound to the old interface. After a Tailscale bump, compare each node's `flannel.alpha.coreos.com/public-ip` annotation and delete `flannel.1` where it drifted.
+- A NixOS activation that restarts tailscaled takes `tailscale0` down and can leave `flannel.1` bound to the old interface. After a Tailscale bump, compare each node's `flannel.alpha.coreos.com/public-ip` annotation and delete `flannel.1` where it drifted. Never delete `cni0` with it: that detaches every running pod on the node.
+- Remove a lost or stolen Pi from the tailnet in the admin console. Its SD card is not encrypted and holds its tailnet identity and host key.
 - An auth key is read only at first enrolment. A reinstalled host needs a new key encrypted into its secret before the switch.
 - If tailscaled wedges on the Pi, restart it through the control-plane-1 jump (the `cp1-direct` config above), which reaches the Pi over VLAN 20 without its tailscaled. A power cycle is the fallback only when the Pi is unreachable on VLAN 20 too. The console does not help: the router configuration sets no password for root or any account, so no one can log in there. The nodes stay reachable over their own tailnet addresses throughout.
 
@@ -633,6 +662,12 @@ A chart bump that changes the engine image starts automatic engine upgrades, one
 2. Detach each CloudNativePG instance once, replicas first. Set `node-drain-policy` to `always-allow` beforehand: with the default `block-for-eviction-if-contains-last-replica`, a cordon makes Longhorn copy the single strict-local replica onto the same node, and Longhorn then refuses to detach a strict-local volume with two replicas. For each instance, cordon its node, delete its pod, wait until its volume reports `detached` and its `status.currentImage` names the new engine image, uncordon, and wait until the cluster reports every instance ready. Before the primary's turn, move it with `kubectl cnpg promote postgres <instance> -n postgres`. Restore `node-drain-policy` afterwards.
 3. Check that `kubectl -n longhorn-system get engineimages` shows the old image at `REFCOUNT` 0 and that its old instance managers are gone.
 
+A host update that changes the open-iscsi version invalidates the records under `/etc/iscsi/nodes`, and so does a rollback. One stale record stops every volume from attaching on that node. Purge them on the drained node in the same command as the reboot:
+
+```
+rm -rf /etc/iscsi/nodes /etc/iscsi/send_targets && systemctl reboot
+```
+
 ## Recovery objectives
 
 | Data | Recovery point | Recovery time |
@@ -646,7 +681,7 @@ A chart bump that changes the engine image starts automatic engine upgrades, one
 ## Known gaps
 
 - The etcd restore has never been run. Restores into production and an operating system reinstall have run once, on 2026-11-13.
-- control-plane-1 is the only API server. While it is down, running workloads keep serving, but nothing reschedules, and a CNPG instance that restarts cannot start, because its instance manager reads the Cluster from the API first.
+- control-plane-1 is the only API server. While it is down, running workloads keep serving, but nothing reschedules, and a CNPG instance that restarts cannot start, because its instance manager reads the Cluster from the API first. More servers means three, never two: with two, etcd loses quorum when either fails.
 - The barman archive is SSE-C encrypted, which protects against a leaked R2 token or bucket but not against Cloudflare, which receives the key with every request.
 - etcd snapshots in R2 are plaintext apart from Secrets and the bootstrap data, which is an accepted risk ([ADR 0004](adr/0004-keep-a-stable-cluster-ca-under-an-offline-root.md)).
 - The Secretive keys sign without a prompt, which is an accepted risk ([Admin SSH keys](#admin-ssh-keys)).
@@ -654,8 +689,12 @@ A chart bump that changes the engine image starts automatic engine upgrades, one
 - Cloudflare R2 is the only continuous off-site copy, and the tunnel DNS records and Access applications are kept only in the Cloudflare dashboard. The offline copy is up to a month old.
 - A stolen bucket token can erase the barman archive, every Longhorn backup and any dump or etcd snapshot older than its lock; the offline copy is then the newest Longhorn data that survives. A credential with R2 admin rights, such as a `wrangler login` session, can drop the lock rules first and erase everything in R2, which is why the wrangler session is logged out with `wrangler logout` outside lock maintenance.
 - Alertmanager has no volume, so after a node loss its stranded pod waits until the node returns or the pod is deleted. The router's deadman marks the estate stale after four missed Watchdog pings ([ADR 0015](adr/0015-observe-with-prometheus-loki-and-tempo.md)).
+- If every CoreDNS pod is gone on a running cluster, Flux cannot resolve GitHub to restore them. Apply them by hand with `kubectl apply --server-side -k kubernetes/infrastructure/controllers/coredns`.
+- A changed registry mirror in `modules/k3s/common.nix` takes effect only after K3s restarts. Restart one node at a time, control-plane-1 last.
+- On a rebuild, `cluster-apps` waits for `cluster-namespaces` but not for `cluster-policies`, so Kyverno could refuse an app before its policy exceptions exist. This has not been tested.
+- No passed `just reenrol-node-tpm <node> verify` is recorded for any node, so the PCR 15 protection is declared but not proven here.
 - A mass reschedule outlasts its cause: every pod pulls through zot at once, and containerd does not fall back when the mirror is slow.
 - Draining a node that holds the only replica of a disposable volume (Ollama, zot) blocks until Longhorn has evicted the replica to another node.
 - A strict-local Postgres volume cannot move and every Longhorn `instance-manager` PodDisruptionBudget allows 0 disruptions, so every drain blocks until its timeout; the procedure and measured result are in [Planned drain](#planned-drain).
-- Pocket ID exits when its database is unreachable, after three connection attempts three seconds apart at startup or one failed health check at runtime, and has no setting to wait longer. A Postgres failover or a network cut therefore crashloops it, and it serves again only after its next restart once Postgres is back: on 2026-11-25 that was about 2.5 minutes after the new primary took over. Every forward-auth host and the `bedrock` kubectl context are unavailable for that time.
+- Pocket ID exits when its database is unreachable, after three connection attempts three seconds apart at startup or one failed health check at runtime, and has no setting to wait longer. A Postgres failover or a network cut therefore crashloops it, and it serves again only after its next restart once Postgres is back: on 2026-11-25 that was about 2.5 minutes after the new primary took over. Every forward-auth host and the `bedrock` kubectl context are unavailable for that time. Vaultwarden accepts no sign-in either. The Bitwarden clients still read their offline copy, and setting `SSO_ONLY` to false in git brings the master password login back.
 - The drill cadence relies on manual follow-through; no reminder is automated.

@@ -32,6 +32,8 @@ kubectl get validatingwebhookconfigurations,mutatingwebhookconfigurations \
   -o 'custom-columns=NAME:.metadata.name,POLICY:.webhooks[*].failurePolicy'
 ```
 
+A connection that a NetworkPolicy denies is refused at once and does not time out, so it looks like a dead service. Repeat the request from a namespace that is allowed before treating the service as down.
+
 ## The webhooks that can block recovery
 
 All of these are `failurePolicy: Fail`. The first row reaches across resource kinds and blocks general recovery; the rest claim only their own custom resources, so each blocks recovery of its own subsystem.
@@ -50,7 +52,7 @@ Namespaces are not in the table on purpose. Kyverno's resource webhooks also rec
 
 The subsystem webhooks are circular: a Longhorn outage blocks the Longhorn writes needed to repair it, and the same holds for CNPG and MetalLB. The procedure below applies unchanged with the configuration name substituted.
 
-The resource mutating webhook, `mpol.validate.kyverno.svc-ignore` in `kyverno-resource-mutating-webhook-cfg`, is `Ignore`, because the only mutating policy sets `failurePolicy: Ignore`, so a Kyverno outage skips the mutation rather than blocking the write.
+The resource mutating webhook, `mpol.validate.kyverno.svc-ignore` in `kyverno-resource-mutating-webhook-cfg`, is `Ignore`, because the only mutating policy sets `failurePolicy: Ignore`, so a Kyverno outage skips the mutation rather than blocking the write. The API server itself refuses a pod without a seccomp profile in a namespace labelled `pod-security.kubernetes.io/enforce: restricted`, so workloads there declare `seccompProfile` themselves and do not rely on the mutation.
 
 The Kyverno resource webhooks other than `protect-generation-labels.kyverno.svc` exclude `kube-system`, `kyverno`, and the recovery namespaces `flux-system`, `longhorn-system`, `cert-manager`, `metallb-system`, `monitoring` and `cnpg-system`, so recovery work inside those proceeds during a Kyverno outage. Work anywhere else does not.
 
@@ -164,6 +166,12 @@ flux resume kustomization cluster-security
 ```
 
 A NetworkPolicy outage in any other namespace needs none of this. NetworkPolicies are additive, so a temporary allow policy restores traffic at once without touching `default-deny`; delete it after the fix lands.
+
+`kube-system` has no baseline policy on purpose. CoreDNS runs there and serves every namespace, so a default deny without its allow rules takes cluster DNS down.
+
+## Stale policy reports
+
+A resource excluded from a Kyverno policy keeps its old failures in the existing policy reports. Delete the reports of its namespace, and the next background scan writes them again without the excluded resource.
 
 ## Known gaps
 

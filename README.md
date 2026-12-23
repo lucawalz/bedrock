@@ -235,6 +235,12 @@ The scaffold writes `kubernetes/apps/<name>/` with its namespace, Flux Kustomiza
 
 Namespaces carry `kustomize.toolkit.fluxcd.io/prune: disabled`, so removing an app from the index leaves its namespace and volumes until a deliberate `kubectl delete namespace`.
 
+Three constraints apply to every app:
+
+- A NetworkPolicy names the port the container listens on, never the Service port. A rule on the Service port blocks the traffic without an error.
+- Every new encrypted volume runs `just luks-discards <namespace>/<pvc>` once after its first attach. Without it `filesystem-trim` frees nothing.
+- Removing an app leaves its database and its role in Postgres. To drop the database, set `databaseReclaimPolicy: delete` on the `Database`, let Flux reconcile, then remove the resource in a second commit. The role is dropped by hand.
+
 ## Repository layout
 
 ```
@@ -267,7 +273,7 @@ A stolen or compromised Mac holds no plaintext SSH, age or CA key, and kubectl s
 
 A leaked R2 token reaches one bucket. Recent dumps and etcd snapshots are locked against deletion. The dumps are gpg-encrypted to an offline key. Longhorn backups and the barman base backups and WAL stay erasable. The Longhorn volumes are LUKS ciphertext, and the barman data is SSE-C encrypted in R2, which protects against a leaked token or bucket but not against Cloudflare, which receives the key with every request ([ADR 0012](docs/adr/0012-back-up-off-site-to-cloudflare-r2-and-test-restores.md), [ADR 0007](docs/adr/0007-share-one-cloudnativepg-cluster-with-per-app-databases.md)).
 
-A compromised app meets default-deny NetworkPolicies, Kyverno in `Enforce` mode, no cluster-wide Secret read outside an allowlist, a Traefik that reads Secrets only in the namespaces it serves, never `flux-system` or `longhorn-system`, and Postgres `sameuser` access ([ADR 0008](docs/adr/0008-deny-network-traffic-by-default.md), [ADR 0009](docs/adr/0009-enforce-workload-policy-with-kyverno.md), [ADR 0007](docs/adr/0007-share-one-cloudnativepg-cluster-with-per-app-databases.md)). The accepted risks are recorded in the Consequences of each ADR.
+A compromised app meets default-deny NetworkPolicies, Kyverno in `Enforce` mode, no cluster-wide Secret read outside an allowlist, a Traefik that reads Secrets only in the namespaces it serves, never `flux-system` or `longhorn-system`, and Postgres `sameuser` access ([ADR 0008](docs/adr/0008-deny-network-traffic-by-default.md), [ADR 0009](docs/adr/0009-enforce-workload-policy-with-kyverno.md), [ADR 0007](docs/adr/0007-share-one-cloudnativepg-cluster-with-per-app-databases.md)). The risks that stay open are listed in [accepted risks](docs/accepted-risks.md).
 
 Vulnerabilities are reported as described in [SECURITY.md](SECURITY.md).
 
