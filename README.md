@@ -105,7 +105,7 @@ A TP-Link TL-SG108PE carries the VLAN tags and powers the Pi over PoE. The Pi ad
 | Tailnet | Tailnet Lock, devices admitted only with a signature | [ADR 0017](docs/adr/0017-lock-the-tailnet-to-signed-devices.md) |
 | Passwords | Vaultwarden behind Pocket ID, internal only | [ADR 0018](docs/adr/0018-keep-passwords-in-vaultwarden-behind-pocket-id.md) |
 
-The full record set is indexed in [docs/adr](docs/adr/README.md), and every Helm release with its chart is listed in the generated [inventory](docs/inventory.md).
+The decision records are in [docs/adr](docs/adr/README.md), and every Helm release with its chart is listed in the generated [inventory](docs/inventory.md).
 
 #### Services
 
@@ -288,7 +288,7 @@ Every pull request and push to `main` runs `ci`, which calls these workflows and
 - `nix-check`: `nixfmt`, `statix`, `deadnix`, `nix flake check`, the secrets and recovery script tests, and a build of every cluster node.
 - `k8s-validate`: kubeconform against upstream and CRD schemas, with schemas for the CRDs this repository installs derived from its own CRDs because the schema catalog carries only third-party ones, `kustomize build` of every kustomization, a render of every HelmRelease, a render of the Flux Kustomizations with their substitutions, the Kyverno policy tests, the promtool rule tests, a check that SOPS files are encrypted, and the repository checks in `scripts/check-*.sh` (CRD order, CRD-only charts, HelmRelease retry strategy, apps index, Helm sources, alert namespaces, default ServiceAccounts, snapshot coverage).
 - `lint`: shellcheck and actionlint.
-- `docs`: the ADR index and the generated inventory.
+- `docs`: the generated inventory.
 - `renovate-validate`: the Renovate configuration.
 - `gitleaks`: a secret scan of the full history on every push and pull request, with a checksum-verified binary.
 - The shared [zizmor](https://docs.zizmor.sh/) workflow audit, CodeQL for the workflows, Python and JavaScript, and a Conventional Commits check of the pull request title, all from [lucawalz/.github](https://github.com/lucawalz/.github).
