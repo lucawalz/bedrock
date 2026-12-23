@@ -402,7 +402,7 @@ Reset and set up the TL-SG108PE while everything is down, before the router: the
    ssh -N -L 8080:192.168.0.1:80 root@router.tail26ab10.ts.net
    ```
 
-4. Log in with the factory credentials, turn on 802.1Q and set the VLAN table, as in [archived ADR 0050](adr/archive/0050-poe-switch-powers-the-router.md):
+4. Log in with the factory credentials, turn on 802.1Q and set the VLAN table:
 
    | VLAN | Ports | Mode |
    | --- | --- | --- |
@@ -474,13 +474,13 @@ control-plane-1 first, then worker-1, then worker-2, each wipe confirmed first:
 
 3. At the console, enable Secure Boot in the firmware and type the install passphrase at the first boot.
 4. Sign the node from the Mac as in router step 4.
-5. Bind the root to the TPM as ADR 0016 states:
+5. Bind the root to the TPM:
 
    ```
    just enrol-node-tpm control-plane-1
    ```
 
-   The recipe pins the host key from `rebuild-keys/hosts/<node>/etc/ssh/ssh_host_ed25519_key.pub` and refuses unless `bootctl status` reports `Secure Boot: enabled (user)` and `/Volumes/bedrock-keys/bedrock/luks-recovery/<node>` does not exist yet. It enrols the TPM with PCRs 0+7 and PCR 15 at all zeros (the policy of ADR 0016, which an unseal meets only before stage 1 has opened any volume) unless a tpm2 token already exists, writes a recovery key without printing it to `luks-recovery/.<node>.partial` and moves it into place; a partial file holding a key is never deleted. It wipes the passphrase slot only once `cryptsetup luksDump` shows both the tpm2 and the recovery token.
+   The recipe pins the host key from `rebuild-keys/hosts/<node>/etc/ssh/ssh_host_ed25519_key.pub` and refuses unless `bootctl status` reports `Secure Boot: enabled (user)` and `/Volumes/bedrock-keys/bedrock/luks-recovery/<node>` does not exist yet. It enrols the TPM with PCRs 0+7 and PCR 15 at all zeros (which an unseal meets only before stage 1 has opened any volume) unless a tpm2 token already exists, writes a recovery key without printing it to `luks-recovery/.<node>.partial` and moves it into place; a partial file holding a key is never deleted. It wipes the passphrase slot only once `cryptsetup luksDump` shows both the tpm2 and the recovery token.
 6. Reboot twice without a keyboard: each boot unlocks from the TPM, `lsblk` shows a `crypt` device under the root, on the workers `/run/agenix` holds the agent token and not the server token, and `just reenrol-node-tpm <node> verify` passes.
 
 A boot that does not unseal stops at the console prompt; the recovery key from `luks-recovery/<node>` opens the root there, and that prompt is the only step that needs the console.
@@ -688,7 +688,7 @@ rm -rf /etc/iscsi/nodes /etc/iscsi/send_targets && systemctl reboot
 - etcd disk latency is not monitored. etcd serves its metrics on loopback only, so the API server's view of etcd request latency (`EtcdRequestsSlow`) is the only etcd signal.
 - Cloudflare R2 is the only continuous off-site copy, and the tunnel DNS records and Access applications are kept only in the Cloudflare dashboard. The offline copy is up to a month old.
 - A stolen bucket token can erase the barman archive, every Longhorn backup and any dump or etcd snapshot older than its lock; the offline copy is then the newest Longhorn data that survives. A credential with R2 admin rights, such as a `wrangler login` session, can drop the lock rules first and erase everything in R2, which is why the wrangler session is logged out with `wrangler logout` outside lock maintenance.
-- Alertmanager has no volume, so after a node loss its stranded pod waits until the node returns or the pod is deleted. The router's deadman marks the estate stale after four missed Watchdog pings ([ADR 0015](adr/0015-observe-with-prometheus-loki-and-tempo.md)).
+- Alertmanager has no volume, so after a node loss its stranded pod waits until the node returns or the pod is deleted. The router's deadman marks the estate stale after four missed Watchdog pings.
 - If every CoreDNS pod is gone on a running cluster, Flux cannot resolve GitHub to restore them. Apply them by hand with `kubectl apply --server-side -k kubernetes/infrastructure/controllers/coredns`.
 - A changed registry mirror in `modules/k3s/common.nix` takes effect only after K3s restarts. Restart one node at a time, control-plane-1 last.
 - On a rebuild, `cluster-apps` waits for `cluster-namespaces` but not for `cluster-policies`, so Kyverno could refuse an app before its policy exceptions exist. This has not been tested.

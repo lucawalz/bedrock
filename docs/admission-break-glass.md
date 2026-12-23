@@ -2,7 +2,7 @@
 
 How to recover the cluster when an admission webhook refuses the writes needed to fix it, and how to reach the admin UIs when sign-in through Pocket ID fails.
 
-Kyverno enforces the workload policies in [ADR 0009](adr/0009-enforce-workload-policy-with-kyverno.md), and several platform operators run their own webhooks. A webhook whose `failurePolicy` is `Fail` turns its own unavailability into a write outage for every resource it claims. The recovery is always the same: stop the API server consulting the broken webhook, repair the workload behind it, then restore enforcement.
+Kyverno enforces the workload policies in [`kubernetes/infrastructure/configs/policies`](../kubernetes/infrastructure/configs/policies), and several platform operators run their own webhooks. A webhook whose `failurePolicy` is `Fail` turns its own unavailability into a write outage for every resource it claims. The recovery is always the same: stop the API server consulting the broken webhook, repair the workload behind it, then restore enforcement.
 
 `kubectl` on the Mac signs in through Pocket ID, so an outage that takes Pocket ID or its database down also takes the Mac's `bedrock` context with it. Every command here then runs with the break-glass kubeconfig from the key stick:
 

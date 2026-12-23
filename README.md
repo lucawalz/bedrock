@@ -67,7 +67,7 @@ flowchart LR
   k3s -- "etcd snapshots" --> r2
 ```
 
-The network is zoned. The servers sit on VLAN 20 (`10.20.0.0/24`), and the untrusted zone (`10.30.0.0/24`) is bridge `br30` over VLAN 30 and the Pi's `bedrock-tv` Wi-Fi, which the router firewall denies towards the cluster and the home LAN. DNS from that zone is forced through AdGuard and DNS-over-TLS is blocked ([ADR 0019](docs/adr/0019-serve-the-tv-wifi-from-the-router-radio-on-the-untrusted-zone.md)). From the home LAN the router forwards nothing into VLAN 20 except the service VIP `10.20.0.50` on ports 80 and 443 ([ADR 0002](docs/adr/0002-declare-every-host-with-nixos-flakes.md)).
+The network is zoned. The servers sit on VLAN 20 (`10.20.0.0/24`), and the untrusted zone (`10.30.0.0/24`) is bridge `br30` over VLAN 30 and the Pi's `bedrock-tv` Wi-Fi, which the router firewall denies towards the cluster and the home LAN. DNS from that zone is forced through AdGuard and DNS-over-TLS is blocked. From the home LAN the router forwards nothing into VLAN 20 except the service VIP `10.20.0.50` on ports 80 and 443 ([ADR 0089](docs/adr/0089-route-the-network-with-nixos-on-a-raspberry-pi.md)).
 
 Public traffic never reaches the LAN directly. Cloudflare terminates TLS at its edge, and the tunnel routes only `chat.syslabs.dev` and `lucawalz.dev` to Traefik. Internally, AdGuard on the Pi answers every `*.syslabs.dev` name with the IPv4 service VIP through one wildcard rewrite, public names included, and returns an empty answer for AAAA queries, so clients on the LAN or the tailnet always land on the VIP. cert-manager issues one wildcard certificate over Let's Encrypt DNS-01, so an internal host needs neither a DNS record nor an open port. Devices that do not use the Pi as resolver see only the public records, which exist for the two tunnel hosts ([ADR 0011](docs/adr/0011-serve-through-traefik-and-a-cloudflare-tunnel.md)).
 
@@ -84,7 +84,7 @@ A TP-Link TL-SG108PE carries the VLAN tags and powers the Pi over PoE. The Pi ad
 
 ### Stack
 
-| Layer | Component | Decision |
+| Layer | Component | Decision or source |
 | --- | --- | --- |
 | Hosts | NixOS flakes, disko, agenix | [ADR 0002](docs/adr/0002-declare-every-host-with-nixos-flakes.md) |
 | Kubernetes | K3s, one server and two agents, flannel over Tailscale | [ADR 0003](docs/adr/0003-run-k3s-as-one-server-and-two-agents-on-the-tailnet.md) |
@@ -93,16 +93,17 @@ A TP-Link TL-SG108PE carries the VLAN tags and powers the Pi over PoE. The Pi ad
 | Secrets | agenix for hosts, SOPS with age in the private `bedrock-secrets` repository | [ADR 0005](docs/adr/0005-keep-host-secrets-in-agenix-and-cluster-secrets-in-sops.md) |
 | Storage | Longhorn, with LUKS-encrypted volumes for Paperless, Open WebUI and Vaultwarden | [ADR 0006](docs/adr/0006-store-volumes-on-longhorn.md) |
 | Databases | One CloudNativePG cluster with per-app roles and databases, barman-cloud plugin | [ADR 0007](docs/adr/0007-share-one-cloudnativepg-cluster-with-per-app-databases.md) |
-| Network policy | Default deny, reusable Kustomize components, kube-router enforcement | [ADR 0008](docs/adr/0008-deny-network-traffic-by-default.md) |
-| Admission | Kyverno in `Enforce` mode | [ADR 0009](docs/adr/0009-enforce-workload-policy-with-kyverno.md) |
+| Network policy | Default deny, reusable Kustomize components, kube-router enforcement | [network policy components](kubernetes/components/network-policies) |
+| Admission | Kyverno in `Enforce` mode | [policies](kubernetes/infrastructure/configs/policies) |
 | Identity | Pocket ID with passkeys, oauth2-proxy forward-auth | [ADR 0010](docs/adr/0010-sign-in-through-pocket-id-and-oauth2-proxy.md) |
 | Ingress | MetalLB, Traefik, cert-manager, Cloudflare tunnel | [ADR 0011](docs/adr/0011-serve-through-traefik-and-a-cloudflare-tunnel.md) |
 | Backups | Cloudflare R2 and restore drills | [ADR 0012](docs/adr/0012-back-up-off-site-to-cloudflare-r2-and-test-restores.md) |
-| Apps | Self-contained app folders on the bjw-s app-template chart | [ADR 0013](docs/adr/0013-keep-each-app-self-contained-and-scaffold-new-ones.md) |
-| Updates | Pinned versions, Renovate | [ADR 0014](docs/adr/0014-pin-versions-and-update-them-with-renovate.md) |
-| Observability | kube-prometheus-stack, Loki, Tempo, Alloy, ntfy, a deadman on the router | [ADR 0015](docs/adr/0015-observe-with-prometheus-loki-and-tempo.md) |
+| Apps | Self-contained app folders on the bjw-s app-template chart | [apps](kubernetes/apps) |
+| Updates | Pinned versions, Renovate | [renovate.json](renovate.json) |
+| Observability | kube-prometheus-stack, Loki, Tempo, Alloy, ntfy, a deadman on the router | [observability](kubernetes/infrastructure/controllers/observability) |
 | Boot | Secure Boot and LUKS2 root unlocked by the TPM | [ADR 0016](docs/adr/0016-boot-nodes-through-secure-boot-and-unlock-luks-with-the-tpm.md) |
-| Tailnet | Tailnet Lock, devices admitted only with a signature | [ADR 0017](docs/adr/0017-lock-the-tailnet-to-signed-devices.md) |
+| Network | NixOS router on a Raspberry Pi, zoned VLANs | [ADR 0089](docs/adr/0089-route-the-network-with-nixos-on-a-raspberry-pi.md) |
+| Tailnet | Tailscale with Tailnet Lock, devices admitted only with a signature | [ADR 0090](docs/adr/0090-connect-hosts-and-admins-through-tailscale.md), [ADR 0017](docs/adr/0017-lock-the-tailnet-to-signed-devices.md) |
 | Passwords | Vaultwarden behind Pocket ID, internal only | [ADR 0018](docs/adr/0018-keep-passwords-in-vaultwarden-behind-pocket-id.md) |
 
 The decision records are in [docs/adr](docs/adr/README.md), and every Helm release with its chart is listed in the generated [inventory](docs/inventory.md).
@@ -231,7 +232,7 @@ Deploy hosts with `just deploy-nodes` within a week of a merged flake lock bump.
 just new-app <name> <host> <port> db=true sso=true image=<repository>:<tag>
 ```
 
-The scaffold writes `kubernetes/apps/<name>/` with its namespace, Flux Kustomizations and Alert, an app-template HelmRelease, an IngressRoute, network policies, forward-auth when `sso=true`, and a CNPG role and database when `db=true`. It adds the app to `kubernetes/apps/kustomization.yaml`, regenerates `docs/inventory.md` and runs every repository check, then prints the remaining steps. With `db=true`, `just new-secret <name>` creates `pg-<name>` and `<name>` in `bedrock-secrets` with random values. Commit both repositories, and Flux applies the app on its next pass ([ADR 0013](docs/adr/0013-keep-each-app-self-contained-and-scaffold-new-ones.md)).
+The scaffold writes `kubernetes/apps/<name>/` with its namespace, Flux Kustomizations and Alert, an app-template HelmRelease, an IngressRoute, network policies, forward-auth when `sso=true`, and a CNPG role and database when `db=true`. It adds the app to `kubernetes/apps/kustomization.yaml`, regenerates `docs/inventory.md` and runs every repository check, then prints the remaining steps. With `db=true`, `just new-secret <name>` creates `pg-<name>` and `<name>` in `bedrock-secrets` with random values. Commit both repositories, and Flux applies the app on its next pass.
 
 Namespaces carry `kustomize.toolkit.fluxcd.io/prune: disabled`, so removing an app from the index leaves its namespace and volumes until a deliberate `kubectl delete namespace`.
 
@@ -269,11 +270,11 @@ docs/                  ADRs, the inventory and the runbooks
 
 A stolen node yields a ciphertext disk. The LUKS2 root is sealed to PCRs 0, 7 and 15 under Secure Boot, and the recovery keys exist only on the offline stick. No firmware password is set, so check the firmware before typing a recovery key at a console ([ADR 0016](docs/adr/0016-boot-nodes-through-secure-boot-and-unlock-luks-with-the-tpm.md)).
 
-A stolen or compromised Mac holds no plaintext SSH, age or CA key, and kubectl signs in through OIDC only. The Secretive keys sign and push without a prompt, so a process in the unlocked session reaches GitHub, host root and, through a signed commit, the cluster ([ADR 0014](docs/adr/0014-pin-versions-and-update-them-with-renovate.md), [disaster recovery](docs/disaster-recovery.md#admin-ssh-keys)).
+A stolen or compromised Mac holds no plaintext SSH, age or CA key, and kubectl signs in through OIDC only. The Secretive keys sign and push without a prompt, so a process in the unlocked session reaches GitHub, host root and, through a signed commit, the cluster ([accepted risks](docs/accepted-risks.md#supply-chain), [disaster recovery](docs/disaster-recovery.md#admin-ssh-keys)).
 
 A leaked R2 token reaches one bucket. Recent dumps and etcd snapshots are locked against deletion. The dumps are gpg-encrypted to an offline key. Longhorn backups and the barman base backups and WAL stay erasable. The Longhorn volumes are LUKS ciphertext, and the barman data is SSE-C encrypted in R2, which protects against a leaked token or bucket but not against Cloudflare, which receives the key with every request ([ADR 0012](docs/adr/0012-back-up-off-site-to-cloudflare-r2-and-test-restores.md), [ADR 0007](docs/adr/0007-share-one-cloudnativepg-cluster-with-per-app-databases.md)).
 
-A compromised app meets default-deny NetworkPolicies, Kyverno in `Enforce` mode, no cluster-wide Secret read outside an allowlist, a Traefik that reads Secrets only in the namespaces it serves, never `flux-system` or `longhorn-system`, and Postgres `sameuser` access ([ADR 0008](docs/adr/0008-deny-network-traffic-by-default.md), [ADR 0009](docs/adr/0009-enforce-workload-policy-with-kyverno.md), [ADR 0007](docs/adr/0007-share-one-cloudnativepg-cluster-with-per-app-databases.md)). The risks that stay open are listed in [accepted risks](docs/accepted-risks.md).
+A compromised app meets default-deny NetworkPolicies, Kyverno in `Enforce` mode, no cluster-wide Secret read outside an allowlist, a Traefik that reads Secrets only in the namespaces it serves, never `flux-system` or `longhorn-system`, and Postgres `sameuser` access ([ADR 0007](docs/adr/0007-share-one-cloudnativepg-cluster-with-per-app-databases.md)). The risks that stay open are listed in [accepted risks](docs/accepted-risks.md).
 
 Vulnerabilities are reported as described in [SECURITY.md](SECURITY.md).
 
@@ -295,7 +296,7 @@ Every pull request and push to `main` runs `ci`, which calls these workflows and
 
 Outside the gate, `nix-build-router` builds the router closure on an arm64 runner when router files change, and weekly. `labeler` labels pull requests by path, `scorecard` runs the OpenSSF Scorecard on `main` and weekly, and `image-scan` runs weekly and on demand: Trivy scans every image the cluster runs for critical vulnerabilities with a fix, and one GitHub issue lists them.
 
-`scripts/check-alert-selectors.sh` needs the live Prometheus and is run by hand after rule changes and rebuilds ([alert selector audit](docs/alert-selector-audit.md)). [Renovate](https://docs.renovatebot.com/) keeps the pins current ([ADR 0014](docs/adr/0014-pin-versions-and-update-them-with-renovate.md)).
+`scripts/check-alert-selectors.sh` needs the live Prometheus and is run by hand after rule changes and rebuilds ([alert selector audit](docs/alert-selector-audit.md)). [Renovate](https://docs.renovatebot.com/) keeps the pins current.
 
 ## Support
 
