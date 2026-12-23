@@ -38,6 +38,7 @@ spec:
       memory: 256Mi
     limits:
       memory: 768Mi
+  # never drop the default app role and database: the metrics queries behind the replication alerts connect to app
   bootstrap:
     recovery:
       source: archive

@@ -31,6 +31,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: dump
+              # needs gpg, python3 with boto3 and a pg_dump no older than the server
               image: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:c437b7c6c00aa7e66f5d6de1dd83602391fdebd4ff776ffb1ab7aaba5e7351ad
               command:
                 - python3

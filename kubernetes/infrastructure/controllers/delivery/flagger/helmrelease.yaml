@@ -26,6 +26,7 @@ spec:
     mode: warn
   values:
     meshProvider: traefik
+    # the chart RBAC reads and writes Secrets in every namespace, so rbac.yaml replaces it
     rbac:
       create: false
     metricsServer: http://kube-prometheus-stack-prometheus.monitoring:9090

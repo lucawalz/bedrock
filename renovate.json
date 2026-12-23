@@ -2,7 +2,7 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>lucawalz/.github//renovate/default#v0.2.0"],
   "nix": {
-    "description": "Keep the beta nix manager opted in, since Renovate ships it disabled",
+    "description": "Keep the beta nix manager opted in, since Renovate ships it disabled, and merge flake.lock updates by hand, since they move the kernel, K3s and systemd of every host",
     "enabled": true,
     "lockFileMaintenance": {
       "minimumReleaseAge": null,
@@ -113,7 +113,7 @@
       "groupName": "paperless-ngx"
     },
     {
-      "description": "Keep Gotenberg on major 8, since paperless-ngx breaks on Gotenberg 9",
+      "description": "Keep Gotenberg on major 8, since paperless-ngx breaks on Gotenberg 9 (paperless-ngx issue 14839)",
       "matchPackageNames": ["docker.io/gotenberg/gotenberg"],
       "allowedVersions": "<9"
     },

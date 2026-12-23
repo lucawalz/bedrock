@@ -16,6 +16,7 @@ parameters:
   disableRevisionCounter: "true"
   dataEngine: "v1"
   backupTargetName: "default"
+  # the key Secret must keep CRYPTO_PBKDF at pbkdf2: concurrent argon2id formats exhausted the CSI plugin memory and corrupted LUKS headers
   encrypted: "true"
   csi.storage.k8s.io/provisioner-secret-name: longhorn-crypto
   csi.storage.k8s.io/provisioner-secret-namespace: longhorn-system

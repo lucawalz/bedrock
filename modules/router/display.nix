@@ -5,6 +5,7 @@
   ...
 }:
 let
+  # the factory EDID has an odd horizontal total of 1441, which the vc4 HDMI driver rejects, so the native mode never appears
   panelEdid = ./wisecoco-edid.bin;
 in
 {

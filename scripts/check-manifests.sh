@@ -244,7 +244,7 @@ unpinned="$(grep -v '@sha256:[0-9a-f]\{64\}$' "$work/workload-images" \
   | grep -vE "^($(IFS="|"; echo "${digest_exempt_images[*]//./\\.}")):" \
   | sort -u || true)"
 if [ -n "$unpinned" ]; then
-  echo "Workload and hook images without an @sha256 digest (pin it in values, or list it in digest_exempt_images and ADR 0014):"
+  echo "Workload and hook images without an @sha256 digest (pin it in values, or list it in digest_exempt_images when a changed image string would upgrade Longhorn engines or restart Postgres):"
   printf '%s\n' "$unpinned" | sed 's/^/  - /'
   status=1
 fi

@@ -1,6 +1,7 @@
 apiVersion: policies.kyverno.io/v1
 kind: GeneratingPolicy
 metadata:
+  # never rename: Kyverno adopts existing generated objects only when their policy-name label matches
   name: generate-network-policies
   annotations:
     policies.kyverno.io/title: Generate baseline NetworkPolicies

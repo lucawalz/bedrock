@@ -83,6 +83,7 @@ spec:
       resources:
         requests: { cpu: 10m, memory: 96Mi }
         limits: { memory: 192Mi }
+      # enabling the rules sidecar makes the chart grant Secret reads whatever its resource setting
       rules:
         enabled: false
     minio: { enabled: false }
