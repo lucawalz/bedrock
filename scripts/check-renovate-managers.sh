@@ -67,21 +67,85 @@ for index, manager in enumerate(config.get("customManagers", [])):
 if status == 0:
     print("Every Renovate custom manager matches a file and a version string.")
 
-ADR_PATH = "docs/adr/0014-pin-versions-and-update-them-with-renovate.md"
-HELD_HEADING = "### Held for review"
+HELD_NAMES = [
+    "longhorn",
+    "docker.io/longhornio/longhorn-manager",
+    "docker.io/longhornio/longhorn-ui",
+    "docker.io/longhornio/csi-attacher",
+    "docker.io/longhornio/csi-provisioner",
+    "docker.io/longhornio/csi-node-driver-registrar",
+    "docker.io/longhornio/csi-resizer",
+    "docker.io/longhornio/csi-snapshotter",
+    "docker.io/longhornio/livenessprobe",
+    "cloudnative-pg",
+    "plugin-barman-cloud",
+    "ghcr.io/cloudnative-pg/cloudnative-pg",
+    "ghcr.io/cloudnative-pg/plugin-barman-cloud",
+    "ghcr.io/cloudnative-pg/plugin-barman-cloud-sidecar",
+    "ghcr.io/cloudnative-pg/postgresql",
+    "kube-prometheus-stack",
+    "prometheus-operator-crds",
+    "quay.io/prometheus-operator/prometheus-operator",
+    "quay.io/prometheus-operator/prometheus-config-reloader",
+    "quay.io/prometheus/prometheus",
+    "quay.io/prometheus/alertmanager",
+    "quay.io/prometheus/node-exporter",
+    "registry.k8s.io/kube-state-metrics/kube-state-metrics",
+    "quay.io/kiwigrid/k8s-sidecar",
+    "ghcr.io/jkroepke/kube-webhook-certgen",
+    "docker.io/library/busybox",
+    "cert-manager",
+    "quay.io/jetstack/cert-manager-controller",
+    "quay.io/jetstack/cert-manager-webhook",
+    "quay.io/jetstack/cert-manager-cainjector",
+    "quay.io/jetstack/cert-manager-acmesolver",
+    "quay.io/jetstack/cert-manager-startupapicheck",
+    "traefik",
+    "traefik-crds",
+    "docker.io/traefik",
+    "metallb",
+    "quay.io/metallb/controller",
+    "quay.io/metallb/speaker",
+    "quay.io/metallb/frr-k8s",
+    "quay.io/frrouting/frr",
+    "kyverno",
+    "reg.kyverno.io/kyverno/kyverno",
+    "reg.kyverno.io/kyverno/kyvernopre",
+    "reg.kyverno.io/kyverno/background-controller",
+    "reg.kyverno.io/kyverno/cleanup-controller",
+    "reg.kyverno.io/kyverno/reports-controller",
+    "reg.kyverno.io/kyverno/kyverno-cli",
+    "ghcr.io/kyverno/readiness-checker",
+    "flux-operator",
+    "ghcr.io/controlplaneio-fluxcd/flux-operator",
+    "fluxcd/flux2",
+    "ghcr.io/pocket-id/pocket-id",
+    "oauth2-proxy",
+    "quay.io/oauth2-proxy/oauth2-proxy",
+    "loki",
+    "tempo",
+    "alloy",
+    "docker.io/grafana/loki",
+    "docker.io/grafana/tempo",
+    "docker.io/grafana/alloy",
+    "flagger",
+    "ghcr.io/fluxcd/flagger",
+    "python",
+    "ghcr.io/paperless-ngx/paperless-ngx",
+    "docker.io/icereed/paperless-gpt",
+    "ghcr.io/berriai/litellm",
+    "open-webui",
+    "ghcr.io/open-webui/open-webui",
+    "docker.io/binwiederhier/ntfy",
+    "docker.io/vaultwarden/server",
+    "ollama",
+    "docker.io/ollama/ollama",
+    "cloudflare/cloudflared",
+    "zot",
+    "ghcr.io/project-zot/zot",
+]
 HELD_UPDATE_TYPES = {"minor", "patch", "digest"}
 TAG_OR_DIGEST = re.compile(r"(?::[^:/@]+)?(?:@sha256:[0-9a-f]+)?$")
-
-
-def held_names():
-    names, inside = [], False
-    for line in open(ADR_PATH, encoding="utf-8"):
-        if line.startswith("#"):
-            inside = line.strip() == HELD_HEADING
-            continue
-        if inside and line.startswith("|"):
-            names += re.findall(r"`([^`]+)`", line.rsplit("|", 2)[1])
-    return names
 
 
 def repository_names():
@@ -117,21 +181,17 @@ def holds(rule, name):
     return any(matches(p, name) for p in patterns)
 
 
-held = held_names()
-if not held:
-    print(f"No dependency names under {HELD_HEADING} in {ADR_PATH}")
-    status = 1
 present = repository_names()
-for name in held:
+for name in HELD_NAMES:
     if name not in present:
-        print(f"Held dependency {name} from {ADR_PATH} appears nowhere in the repository")
+        print(f"Held dependency {name} appears nowhere in the repository")
         status = 1
     elif not any(holds(rule, name) for rule in config.get("packageRules", [])):
         print(f"No packageRule holds minor, patch and digest updates of {name} for review")
         status = 1
 
 if status == 0:
-    print(f"Every held dependency in {ADR_PATH} exists and matches a hold rule.")
+    print("Every held dependency exists and matches a hold rule.")
 
 sys.exit(status)
 PY
