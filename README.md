@@ -229,7 +229,7 @@ Deploy hosts with `just deploy-nodes` within a week of a merged flake lock bump.
 ### Adding an app
 
 ```
-just new-app <name> <host> <port> db=true sso=true image=<repository>:<tag>
+just new-app <name> <host> <port> db=true sso=true image=<repository>:<tag>@sha256:<digest>
 ```
 
 The scaffold writes `kubernetes/apps/<name>/` with its namespace, Flux Kustomizations and Alert, an app-template HelmRelease, an IngressRoute, network policies, forward-auth when `sso=true`, and a CNPG role and database when `db=true`. It adds the app to `kubernetes/apps/kustomization.yaml`, regenerates `docs/inventory.md` and runs every repository check, then prints the remaining steps. With `db=true`, `just new-secret <name>` creates `pg-<name>` and `<name>` in `bedrock-secrets` with random values. Commit both repositories, and Flux applies the app on its next pass.

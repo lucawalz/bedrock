@@ -5,7 +5,7 @@ set -euo pipefail
 
 require_tools yq kustomize
 
-usage="usage: new-app.sh <name> <host> <port> [db=true|false] [sso=true|false] [image=<repository>:<tag>]"
+usage="usage: new-app.sh <name> <host> <port> [db=true|false] [sso=true|false] [image=<repository>:<tag>@sha256:<digest>]"
 apps_dir=kubernetes/apps
 index="$apps_dir/kustomization.yaml"
 traefik_release=kubernetes/infrastructure/controllers/onprem/traefik/helmrelease.yaml
@@ -13,7 +13,7 @@ reloader_release=kubernetes/infrastructure/controllers/security/reloader/helmrel
 cluster_domain="$(yq -N '.data.cluster_domain' kubernetes/clusters/home/config/cluster-settings.yaml)"
 chart_version="5.3.0"
 placeholder_registry=registry.invalid
-placeholder_tag=0.0.0
+placeholder_tag="0.0.0@sha256:$(printf '%064d' 0)"
 max_name_length=40
 max_port=65535
 
@@ -60,10 +60,11 @@ if [ -z "$image" ]; then
   image_repository="$placeholder_registry/$name"
   image_tag="$placeholder_tag"
 else
-  [[ "$image" =~ ^([^@]+/[^:@/]+):([^:@/]+)$ ]] || fail "image must be <repository>:<tag>, got '$image'"
+  [[ "$image" =~ ^([^@]+/[^:@/]+):([^:@/]+@sha256:[0-9a-f]{64})$ ]] \
+    || fail "image must be <repository>:<tag>@sha256:<digest>, got '$image'"
   image_repository="${BASH_REMATCH[1]}"
   image_tag="${BASH_REMATCH[2]}"
-  [ "$image_tag" != latest ] || fail "image tag latest is rejected by the disallow-latest-tag policy"
+  [ "${image_tag%%@*}" != latest ] || fail "image tag latest is rejected by the disallow-latest-tag policy"
 fi
 
 app="$apps_dir/$name"
@@ -221,7 +222,6 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: $name
 components:
-  - ../../../components/network-policies/base
 ${sso_component}  - ../../../components/topology-spread
 resources:
   - helmrelease.yaml
