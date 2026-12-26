@@ -1,0 +1,11 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: crinkle
+spec:
+  name: crinkle
+  cluster:
+    name: postgres
+  login: true
+  passwordSecret:
+    name: pg-crinkle

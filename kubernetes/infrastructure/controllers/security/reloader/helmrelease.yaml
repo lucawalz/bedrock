@@ -35,6 +35,7 @@ spec:
         - paperless
         - pocket-id
         - vaultwarden
+        - crinkle
       deployment:
         resources:
           requests:

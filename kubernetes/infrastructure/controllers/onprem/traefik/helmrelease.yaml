@@ -87,6 +87,7 @@ spec:
           - traefik
           - vaultwarden
           - zot
+          - crinkle
       kubernetesIngress:
         namespaces:
           - blog
@@ -101,6 +102,7 @@ spec:
           - traefik
           - vaultwarden
           - zot
+          - crinkle
     tlsStore:
       default:
         defaultCertificate:

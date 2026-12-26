@@ -1,0 +1,97 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: crinkle
+  namespace: crinkle
+spec:
+  interval: 30m
+  timeout: 10m
+  chart:
+    spec:
+      chart: app-template
+      version: "5.4.0"
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: flux-system
+  install:
+    strategy:
+      name: RetryOnFailure
+  upgrade:
+    force: true
+    strategy:
+      name: RetryOnFailure
+  driftDetection:
+    mode: warn
+  values:
+    controllers:
+      crinkle:
+        strategy: RollingUpdate
+        pod:
+          labels:
+            bedrock.io/postgres-client: "true"
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/lucawalz/crinkle
+              tag: "main-20261226204633-82b6fa9@sha256:462dbd75777bb015821a02a9723c12d52bcd7840f12f9d3829011631fcc4c4d8"
+            env:
+              PUBLIC_URL: https://crinkle.${cluster_domain}
+            envFrom:
+              - secretRef:
+                  name: crinkle
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: 8080
+                  periodSeconds: 15
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: 8080
+                  periodSeconds: 10
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: 8080
+                  periodSeconds: 5
+                  failureThreshold: 30
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+    service:
+      app:
+        controller: crinkle
+        ports:
+          http:
+            port: 8080

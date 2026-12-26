@@ -24,7 +24,7 @@ Known weaknesses that stay as they are, each with the reason or the condition th
 
 - The git history of this public repository holds SOPS ciphertext encrypted to retired keys. The credentials behind it were rotated in November 2026.
 - The `paperless-gpt` volume is not encrypted. It holds the change history of titles, tags and correspondents, has no off-site backup, and moves to `longhorn-encrypted` the next time it is recreated.
-- Pocket ID, Paperless, Open WebUI and LiteLLM encrypt their Postgres connections but do not verify the server certificate. CloudNativePG rotates its CA with the 90-day certificates, so the CA cannot be pinned in git. Vaultwarden has not been checked.
+- Pocket ID, Paperless, Open WebUI, LiteLLM and Crinkle encrypt their Postgres connections but do not verify the server certificate. CloudNativePG rotates its CA with the 90-day certificates, so the CA cannot be pinned in git. Vaultwarden has not been checked.
 - ntfy sends the ID of every message and a hash of the topic address to `ntfy.sh`, which wakes the iPhone app through Apple push. The content of a message stays in the cluster.
 
 ## Supply chain

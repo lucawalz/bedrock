@@ -69,7 +69,7 @@ flowchart LR
 
 The network is zoned. The servers sit on VLAN 20 (`10.20.0.0/24`), and the untrusted zone (`10.30.0.0/24`) is bridge `br30` over VLAN 30 and the Pi's `bedrock-tv` Wi-Fi, which the router firewall denies towards the cluster and the home LAN. DNS from that zone is forced through AdGuard and DNS-over-TLS is blocked. From the home LAN the router forwards nothing into VLAN 20 except the service VIP `10.20.0.50` on ports 80 and 443 ([ADR 0089](docs/adr/0089-route-the-network-with-nixos-on-a-raspberry-pi.md)).
 
-Public traffic never reaches the LAN directly. Cloudflare terminates TLS at its edge, and the tunnel routes only `chat.syslabs.dev` and `lucawalz.dev` to Traefik. Internally, AdGuard on the Pi answers every `*.syslabs.dev` name with the IPv4 service VIP through one wildcard rewrite, public names included, and returns an empty answer for AAAA queries, so clients on the LAN or the tailnet always land on the VIP. cert-manager issues one wildcard certificate over Let's Encrypt DNS-01, so an internal host needs neither a DNS record nor an open port. Devices that do not use the Pi as resolver see only the public records, which exist for the two tunnel hosts ([ADR 0011](docs/adr/0011-serve-through-traefik-and-a-cloudflare-tunnel.md)).
+Public traffic never reaches the LAN directly. Cloudflare terminates TLS at its edge, and the tunnel routes only `chat.syslabs.dev`, `crinkle.syslabs.dev` and `lucawalz.dev` to Traefik. Internally, AdGuard on the Pi answers every `*.syslabs.dev` name with the IPv4 service VIP through one wildcard rewrite, public names included, and returns an empty answer for AAAA queries, so clients on the LAN or the tailnet always land on the VIP. cert-manager issues one wildcard certificate over Let's Encrypt DNS-01, so an internal host needs neither a DNS record nor an open port. Devices that do not use the Pi as resolver see only the public records, which exist for the three tunnel hosts ([ADR 0011](docs/adr/0011-serve-through-traefik-and-a-cloudflare-tunnel.md)).
 
 ### Hardware
 
@@ -114,6 +114,7 @@ The decision records are in [docs/adr](docs/adr/README.md), and every Helm relea
 | --- | --- | --- |
 | Blog | Static Hugo site, released by Flagger | public (`lucawalz.dev`) |
 | Open WebUI | Chat front end for the local models, own login | public (`chat`) |
+| Crinkle | Shared idea jars for two people, Google login limited to an allowlist | public (`crinkle`) |
 | Vaultwarden | Password manager for the Bitwarden clients, Pocket ID login | internal (`vault`) |
 | Paperless | Document archive, own login | internal (`paperless`) |
 | paperless-gpt | Vision OCR and tagging for Paperless with Claude Haiku through LiteLLM | internal, forward-auth (`paperless-gpt`) |

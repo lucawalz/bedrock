@@ -177,9 +177,11 @@ This is the procedure as run on 2026-11-06, with the fixes in place. It wipes th
 2. Run `just bootstrap` ([README](../README.md#flux)). It writes the break-glass kubeconfig to the stick and runs every step with it, applies CoreDNS, installs the flux-operator chart, applies the `FluxInstance`, creates `sops-age` and the sync deploy key, and waits for the `FluxInstance`.
 3. Let `just bootstrap` register the printed public key as the read-only deploy key `flux-home-cluster` (or add it by hand with Allow write access unchecked), and delete the previous cluster's key. Nothing in the cluster writes to git.
 4. Open `https://id.syslabs.dev/setup` as soon as Pocket ID runs and register the admin passkey; the claim page is open to the home LAN until then. In the Pocket ID admin UI, mark the admin email as verified. oauth2-proxy rejects an unverified email, and every forward-auth login answers 500 until this is done ([ADR 0091](adr/0091-sign-in-through-pocket-id-and-google-for-crinkle.md)). Then run `just kubeconfig` and `kubectl --context bedrock get nodes`; the passkey login proves the Pocket ID path before the stick goes back in the drawer.
-5. Check that the public DNS records for `chat.syslabs.dev` and `lucawalz.dev` still point at the tunnel. They are made by hand in the Cloudflare dashboard. The Cloudflare Access application is made there too, and this is its only written copy:
+5. Check that the public DNS records for `chat.syslabs.dev`, `crinkle.syslabs.dev` and `lucawalz.dev` still point at the tunnel. They are made by hand in the Cloudflare dashboard. The Cloudflare Access application is made there too, and this is its only written copy:
    - a self-hosted application named `chat` for `chat.syslabs.dev`
    - one Allow policy named `MFA` with a session duration of 6 hours, which includes one email address and requires the GitHub login method
+
+   Crinkle has no Access application, because its own Google login is the gate.
 
    Cloudflare does not check a second factor. It comes from the two-factor setting of the GitHub account.
 6. Watch `flux get kustomizations -A` and `flux get helmreleases -A` until everything is Ready. Any stall gets a root-cause fix in git, never a live patch.

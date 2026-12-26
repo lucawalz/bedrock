@@ -8,3 +8,4 @@ resources:
   - paperless
   - litellm
   - vaultwarden
+  - crinkle
