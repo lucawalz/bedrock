@@ -5,6 +5,7 @@ set -euo pipefail
 
 [ "$#" -eq 2 ] || fail "usage: fetch-core-schemas.sh <commit> <absolute directory>"
 [[ "$1" =~ ^[0-9a-f]{40}$ ]] || fail "commit must be a full SHA, got '$1'"
+[[ "$2" = /* ]] || fail "directory must be an absolute path, got '$2'"
 
 git init -q "$2"
 git -C "$2" remote add origin https://github.com/yannh/kubernetes-json-schema
