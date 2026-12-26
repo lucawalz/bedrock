@@ -240,9 +240,10 @@
       "labels": ["dependencies", "held"]
     },
     {
-      "description": "Deploy every blog build, ordered by its build timestamp, without review",
+      "description": "Deploy every blog and Crinkle build, ordered by its timestamp, in its own pull request and without review",
       "matchDatasources": ["docker"],
-      "matchPackageNames": ["ghcr.io/lucawalz/blog"],
+      "matchPackageNames": ["ghcr.io/lucawalz/blog", "ghcr.io/lucawalz/crinkle"],
+      "groupName": null,
       "versioning": "regex:^main-(?<major>\\d{14})-[0-9a-f]+$",
       "maxMajorIncrement": 0,
       "minimumReleaseAge": null,
