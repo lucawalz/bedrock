@@ -48,7 +48,7 @@ The K3s server token (`secrets/k3s-token.age`), the agent join token (`secrets/k
 
 | Data | Bucket | Schedule and retention | Encryption | Alerts |
 | --- | --- | --- | --- | --- |
-| Postgres (all app databases: Paperless document OCR text and metadata, Open WebUI chats, Pocket ID users and OIDC clients, LiteLLM keys and spend) | `bedrock-postgres`, under `postgres-2026-11-encrypted/` | WAL continuously (`archive_timeout` 5 min), base backup daily at 02:30, 30 days | SSE-C with a customer key; R2 sees the key on each request ([ADR 0012](adr/0012-back-up-off-site-to-cloudflare-r2-and-test-restores.md)) | `CNPGBackupStale`, `CNPGBackupNotConfigured` |
+| Postgres (all app databases: Paperless document OCR text and metadata, Open WebUI chats, Pocket ID users and OIDC clients, LiteLLM keys and spend, Vaultwarden vault, Crinkle people and sessions) | `bedrock-postgres`, under `postgres-2026-11-encrypted/` | WAL continuously (`archive_timeout` 5 min), base backup daily at 02:30, 30 days | SSE-C with a customer key; R2 sees the key on each request ([ADR 0012](adr/0012-back-up-off-site-to-cloudflare-r2-and-test-restores.md)) | `CNPGBackupStale`, `CNPGBackupNotConfigured` |
 | Longhorn volumes with the `offsite-backup` label: the four Paperless volumes and Open WebUI | `bedrock-longhorn` | Daily at 05:00, 14 kept | All of them are LUKS, so their backups are ciphertext | `LonghornBackupStale`, `LonghornBackupNeverCompleted` |
 | etcd | `bedrock-etcd`, under `etcd-snapshots/` | Every 12 hours, 5 kept, also on control-plane-1's disk | None client-side, an accepted risk ([ADR 0004](adr/0004-keep-a-stable-cluster-ca-under-an-offline-root.md)); Secrets are encrypted by K3s and the bootstrap data needs the server token | `EtcdSnapshotTooOld` |
 

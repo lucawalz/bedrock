@@ -11,7 +11,7 @@ Bare-metal Kubernetes homelab on NixOS, reconciled with Flux GitOps
 
 bedrock is the single source of truth for a small home cluster. Three Lenovo ThinkCentre m920q mini PCs run [NixOS](https://nixos.org/) and [K3s](https://k3s.io/), and a Raspberry Pi running NixOS is the router, gateway and DNS. Hosts are declared as NixOS flakes and applied with `nixos-rebuild`. Cluster state is reconciled by [Flux](https://fluxcd.io/) from `kubernetes/clusters/home`, so a commit to `main` is the only way a change reaches the cluster.
 
-The cluster runs a document archive with LLM tagging, a local LLM stack, a blog, monitoring and the platform behind them. Two hosts are public through a Cloudflare tunnel; everything else is reachable only from the LAN or over Tailscale, behind passkey single sign-on.
+The cluster runs a document archive with LLM tagging, a local LLM stack, a blog, monitoring and the platform behind them. Three hosts are public through a Cloudflare tunnel; everything else is reachable only from the LAN or over Tailscale, behind passkey single sign-on.
 
 In November 2026 the cluster was wiped and rebuilt from this repository to prove that it can be. The measured run and the procedure are in the [disaster recovery runbook](docs/disaster-recovery.md).
 
