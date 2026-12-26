@@ -235,6 +235,7 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ghcr.io/lucawalz/blog"],
       "versioning": "regex:^main-(?<major>\\d{14})-[0-9a-f]+$",
+      "maxMajorIncrement": 0,
       "minimumReleaseAge": null,
       "automerge": true,
       "labels": ["dependencies"]
