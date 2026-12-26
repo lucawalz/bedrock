@@ -17,6 +17,10 @@ git -C "$work/catalog" fetch -q --depth=1 https://github.com/datreeio/CRDs-catal
 git -C "$work/catalog" checkout -q FETCH_HEAD
 export KUBECONFORM_SCHEMA_LOCATION="$work/catalog/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json"
 
+core_schemas_commit="$(yq '.runs.steps[] | select(.name == "Fetch the core Kubernetes schemas") | .env.CORE_SCHEMAS_COMMIT' .github/actions/manifest-tools/action.yml)"
+bash scripts/fetch-core-schemas.sh "$core_schemas_commit" "$work/core-schemas"
+export KUBECONFORM_CORE_SCHEMAS="$work/core-schemas"
+
 rendered="$work/rendered"
 schemas="$work/crd-schemas"
 echo "Rendering the Helm releases and deriving CRD schemas"

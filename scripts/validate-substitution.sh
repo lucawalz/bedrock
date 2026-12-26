@@ -25,7 +25,8 @@ fi
 if [ -n "${KUBECONFORM_SCHEMA_LOCATION:-}" ]; then
   schema_args+=(-schema-location "$KUBECONFORM_SCHEMA_LOCATION")
 fi
-schema_args+=(-schema-location default)
+core_schemas="$(core_schema_location)"
+schema_args+=(-schema-location "$core_schemas" -kubernetes-version "$KUBE_VERSION")
 
 has_kubeconform=0
 if command -v kubeconform >/dev/null 2>&1; then

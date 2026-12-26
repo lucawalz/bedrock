@@ -4,7 +4,6 @@ set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 
 sources_dir=kubernetes/clusters/home/sources/helm
-readonly KUBE_VERSION=1.35.0
 
 # Charts gate optional resources on the API set they discover, which helm cannot read without a cluster.
 api_versions=(
@@ -27,7 +26,8 @@ schema_args=(-cache "$work/schema-cache")
 if [ -n "${KUBECONFORM_SCHEMA_LOCATION:-}" ]; then
   schema_args+=(-schema-location "$KUBECONFORM_SCHEMA_LOCATION")
 fi
-schema_args+=(-schema-location default)
+core_schemas="$(core_schema_location)"
+schema_args+=(-schema-location "$core_schemas")
 
 helm_args=(--kube-version "$KUBE_VERSION")
 for api in "${api_versions[@]}"; do

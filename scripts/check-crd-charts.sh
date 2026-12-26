@@ -6,7 +6,6 @@ set -euo pipefail
 require_tools helm yq
 
 sources_dir=kubernetes/clusters/home/sources/helm
-readonly KUBE_VERSION=1.35.0
 
 pairs=(
   "traefik-crds traefik"

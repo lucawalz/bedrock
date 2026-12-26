@@ -6,7 +6,7 @@ set -euo pipefail
 require_tools kubeconform yq kustomize
 
 k8s_dir=kubernetes
-kubernetes_version="${KUBECONFORM_KUBERNETES_VERSION:-1.35.0}"
+kubernetes_version="${KUBECONFORM_KUBERNETES_VERSION:-$KUBE_VERSION}"
 derived_schemas="${1:-}"
 rendered_releases="${2:-}"
 
@@ -73,7 +73,8 @@ fi
 if [ -n "${KUBECONFORM_SCHEMA_LOCATION:-}" ]; then
   schema_locations+=(-schema-location "$KUBECONFORM_SCHEMA_LOCATION")
 fi
-schema_locations+=(-schema-location default)
+core_schemas="$(core_schema_location "$kubernetes_version")"
+schema_locations+=(-schema-location "$core_schemas")
 
 skipped="$(comm -23 "$work/candidates" "$work/manifests")"
 if [ -n "$skipped" ]; then

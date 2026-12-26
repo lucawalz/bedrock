@@ -61,8 +61,15 @@ runs:
           https://github.com/datreeio/CRDs-catalog "${CRDS_CATALOG_COMMIT}"
         git -C /tmp/crds-catalog checkout -q FETCH_HEAD
 
-    - name: Export the schema location
+    - name: Fetch the core Kubernetes schemas
+      shell: bash
+      env:
+        CORE_SCHEMAS_COMMIT: d1c4696e4196b30341bd6831f1eaead0585ce936
+      run: bash scripts/fetch-core-schemas.sh "$CORE_SCHEMAS_COMMIT" /tmp/core-schemas
+
+    - name: Export the schema locations
       shell: bash
       run: |
         echo 'KUBECONFORM_SCHEMA_LOCATION=/tmp/crds-catalog/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
           >> "$GITHUB_ENV"
+        echo 'KUBECONFORM_CORE_SCHEMAS=/tmp/core-schemas' >> "$GITHUB_ENV"

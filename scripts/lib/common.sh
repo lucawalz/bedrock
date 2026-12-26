@@ -8,6 +8,23 @@ fail() {
   exit 1
 }
 
+KUBE_VERSION=1.35.0
+
+core_schema_directory() {
+  printf 'v%s-standalone-strict\n' "${1:-$KUBE_VERSION}"
+}
+
+core_schema_location() {
+  local version="${1:-$KUBE_VERSION}" checkout="${KUBECONFORM_CORE_SCHEMAS:-}" directory
+  if [ -z "$checkout" ]; then
+    echo default
+    return
+  fi
+  directory="$(core_schema_directory "$version")"
+  [ -d "$checkout/$directory" ] || fail "$checkout holds no core schemas for Kubernetes $version"
+  printf '%s\n' "$checkout/$directory/{{.ResourceKind}}{{.KindSuffix}}.json"
+}
+
 require_tools() {
   local tool
   for tool in "$@"; do

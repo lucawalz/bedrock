@@ -70,6 +70,15 @@
     },
     {
       "customType": "regex",
+      "description": "Track the core Kubernetes schema commit pinned for kubeconform",
+      "managerFilePatterns": ["/^\\.github/actions/manifest-tools/action\\.yml$/"],
+      "matchStrings": ["CORE_SCHEMAS_COMMIT:\\s*(?<currentDigest>[0-9a-f]{40})"],
+      "depNameTemplate": "https://github.com/yannh/kubernetes-json-schema",
+      "datasourceTemplate": "git-refs",
+      "currentValueTemplate": "master"
+    },
+    {
+      "customType": "regex",
       "description": "Track the Flux minor line pinned on the FluxInstance distribution",
       "managerFilePatterns": ["/^kubernetes/clusters/home/flux-operator/instance/fluxinstance\\.yaml$/"],
       "matchStrings": ["version:\\s*\"(?<currentValue>\\d+\\.\\d+)\\.x\""],
