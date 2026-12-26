@@ -66,13 +66,14 @@ while IFS= read -r file; do
   esac
 done < "$work/candidates"
 
-schema_locations=(-schema-location default)
+schema_locations=()
 if [ -n "$derived_schemas" ]; then
   schema_locations+=(-schema-location "$derived_schemas/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json")
 fi
 if [ -n "${KUBECONFORM_SCHEMA_LOCATION:-}" ]; then
   schema_locations+=(-schema-location "$KUBECONFORM_SCHEMA_LOCATION")
 fi
+schema_locations+=(-schema-location default)
 
 skipped="$(comm -23 "$work/candidates" "$work/manifests")"
 if [ -n "$skipped" ]; then

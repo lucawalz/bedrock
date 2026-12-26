@@ -22,10 +22,12 @@ trap 'rm -rf "$work"' EXIT
 output_dir="${RENDER_OUTPUT_DIR:-}"
 [ -z "$output_dir" ] || mkdir -p "$output_dir"
 
-schema_args=(-schema-location default)
+mkdir "$work/schema-cache"
+schema_args=(-cache "$work/schema-cache")
 if [ -n "${KUBECONFORM_SCHEMA_LOCATION:-}" ]; then
   schema_args+=(-schema-location "$KUBECONFORM_SCHEMA_LOCATION")
 fi
+schema_args+=(-schema-location default)
 
 helm_args=(--kube-version "$KUBE_VERSION")
 for api in "${api_versions[@]}"; do

@@ -14,13 +14,18 @@ fi
 
 derived_schemas="${1:-}"
 
-schema_args=(-schema-location default)
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+
+mkdir "$work/schema-cache"
+schema_args=(-cache "$work/schema-cache")
 if [ -n "$derived_schemas" ]; then
   schema_args+=(-schema-location "$derived_schemas/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json")
 fi
 if [ -n "${KUBECONFORM_SCHEMA_LOCATION:-}" ]; then
   schema_args+=(-schema-location "$KUBECONFORM_SCHEMA_LOCATION")
 fi
+schema_args+=(-schema-location default)
 
 has_kubeconform=0
 if command -v kubeconform >/dev/null 2>&1; then
@@ -28,9 +33,6 @@ if command -v kubeconform >/dev/null 2>&1; then
 else
   echo "kubeconform not found; rendering without schema validation"
 fi
-
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
 
 find kubernetes/apps -name ks.yaml > "$work/definitions"
 find kubernetes/clusters/home/config -name "*.yaml" >> "$work/definitions"
