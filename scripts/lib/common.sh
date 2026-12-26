@@ -25,6 +25,21 @@ core_schema_location() {
   printf '%s\n' "$checkout/$directory/{{.ResourceKind}}{{.KindSuffix}}.json"
 }
 
+CHART_ATTEMPTS=4
+CHART_RETRY_SECONDS="${CHART_RETRY_SECONDS:-5}"
+chart_retries_left=12
+
+template_chart() {
+  local output="$1" attempt
+  shift
+  for ((attempt = 1; ; attempt++)); do
+    helm template "$@" > "$output" && return
+    [ "$attempt" -lt "$CHART_ATTEMPTS" ] && [ "$chart_retries_left" -gt 0 ] || return 1
+    chart_retries_left=$((chart_retries_left - 1))
+    sleep "$CHART_RETRY_SECONDS"
+  done
+}
+
 require_tools() {
   local tool
   for tool in "$@"; do

@@ -94,13 +94,13 @@ while read -r directory; do
     fi
 
     echo "Rendering $namespace/$release ($chart $version)"
-    if ! helm template "$release" "$chart_ref" \
+    if ! template_chart "$work/raw.yaml" "$release" "$chart_ref" \
       "${repo_args[@]}" \
       --version "$version" \
       --namespace "$release_namespace" \
       "${crd_args[@]}" \
       "${value_args[@]}" \
-      "${helm_args[@]}" > "$work/raw.yaml"; then
+      "${helm_args[@]}"; then
       fail=1
       continue
     fi
