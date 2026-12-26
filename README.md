@@ -95,7 +95,7 @@ A TP-Link TL-SG108PE carries the VLAN tags and powers the Pi over PoE. The Pi ad
 | Databases | One CloudNativePG cluster with per-app roles and databases, barman-cloud plugin | [ADR 0007](docs/adr/0007-share-one-cloudnativepg-cluster-with-per-app-databases.md) |
 | Network policy | Default deny, reusable Kustomize components, kube-router enforcement | [network policy components](kubernetes/components/network-policies) |
 | Admission | Kyverno in `Enforce` mode | [policies](kubernetes/infrastructure/configs/policies) |
-| Identity | Pocket ID with passkeys, oauth2-proxy forward-auth | [ADR 0010](docs/adr/0010-sign-in-through-pocket-id-and-oauth2-proxy.md) |
+| Identity | Pocket ID with passkeys, oauth2-proxy forward-auth | [ADR 0091](docs/adr/0091-sign-in-through-pocket-id-and-google-for-crinkle.md) |
 | Ingress | MetalLB, Traefik, cert-manager, Cloudflare tunnel | [ADR 0011](docs/adr/0011-serve-through-traefik-and-a-cloudflare-tunnel.md) |
 | Backups | Cloudflare R2 and restore drills | [ADR 0012](docs/adr/0012-back-up-off-site-to-cloudflare-r2-and-test-restores.md) |
 | Apps | Self-contained app folders on the bjw-s app-template chart | [apps](kubernetes/apps) |
