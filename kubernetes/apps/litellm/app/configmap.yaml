@@ -36,6 +36,18 @@ data:
           supports_vision: true
           supports_reasoning: true
           supports_adaptive_thinking: true
+      - model_name: crinkle-haiku
+        litellm_params:
+          model: anthropic/claude-haiku-5-5
+          api_key: os.environ/ANTHROPIC_API_KEY
+          input_cost_per_token: 0.0000001
+          output_cost_per_token: 0.0000005
+        model_info:
+          mode: chat
+          supports_vision: true
+          supports_reasoning: true
+          supports_adaptive_thinking: true
+          supports_response_schema: true
     general_settings:
       master_key: os.environ/LITELLM_MASTER_KEY
     litellm_settings:

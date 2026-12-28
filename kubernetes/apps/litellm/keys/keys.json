@@ -5,5 +5,12 @@
     "models": ["paperless-haiku"],
     "max_budget": 5,
     "budget_duration": "30d"
+  },
+  {
+    "key_alias": "crinkle",
+    "env": "CRINKLE_KEY",
+    "models": ["crinkle-haiku"],
+    "max_budget": 1,
+    "budget_duration": "30d"
   }
 ]

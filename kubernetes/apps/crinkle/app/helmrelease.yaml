@@ -39,6 +39,9 @@ spec:
               tag: "v0.5.0@sha256:ba92f2a8b7d725e5628ab178db2dbf284dfdd11e129d5593c9154153a17b071b"
             env:
               PUBLIC_URL: https://crinkle.${cluster_domain}
+              MODEL_URL: http://litellm.litellm.svc.cluster.local:4000
+              MODEL_NAME: crinkle-haiku
+              REEL_CAPTIONS: "on"
             envFrom:
               - secretRef:
                   name: crinkle

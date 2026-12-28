@@ -43,6 +43,11 @@ spec:
                 secretKeyRef:
                   name: litellm
                   key: PAPERLESS_GPT_KEY
+            - name: CRINKLE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: litellm
+                  key: CRINKLE_KEY
           resources:
             requests:
               cpu: 10m

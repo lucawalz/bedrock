@@ -20,6 +20,12 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: paperless-gpt
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: crinkle
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: crinkle
         - podSelector:
             matchLabels:
               app.kubernetes.io/name: litellm-keys
