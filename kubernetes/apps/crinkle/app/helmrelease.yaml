@@ -36,7 +36,7 @@ spec:
           app:
             image:
               repository: ghcr.io/lucawalz/crinkle
-              tag: "v0.5.0@sha256:ba92f2a8b7d725e5628ab178db2dbf284dfdd11e129d5593c9154153a17b071b"
+              tag: "v0.6.0@sha256:bf687c3088511ccca84b0bb6881a2e2be280d0c2bbcc8cf2bd09e8e89c4c8885"
             env:
               PUBLIC_URL: https://crinkle.${cluster_domain}
               MODEL_URL: http://litellm.litellm.svc.cluster.local:4000
