@@ -36,7 +36,7 @@ spec:
           app:
             image:
               repository: ghcr.io/lucawalz/crinkle
-              tag: "v0.2.0@sha256:942cf574ebd64eae4d9694e46e750d5f159e35cf3754177c20cd5d9b47cf904d"
+              tag: "v0.3.0@sha256:073b3acb9ed1f4037e6d7c70345e56f087ad1b31abd16662d1d8ebd8406a58a0"
             env:
               PUBLIC_URL: https://crinkle.${cluster_domain}
             envFrom:
