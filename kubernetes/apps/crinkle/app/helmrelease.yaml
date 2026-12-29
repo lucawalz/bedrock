@@ -42,6 +42,8 @@ spec:
               MODEL_URL: http://litellm.litellm.svc.cluster.local:4000
               MODEL_NAME: crinkle-haiku
               REEL_CAPTIONS: "on"
+              REELS_URL: http://crinkle-reels.crinkle.svc.cluster.local:8080
+              SPEECH_MODEL: crinkle-whisper
             envFrom:
               - secretRef:
                   name: crinkle

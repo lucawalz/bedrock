@@ -63,3 +63,43 @@ spec:
       ports:
         - protocol: TCP
           port: 4000
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-crinkle-egress-reels
+  namespace: crinkle
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: crinkle
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: crinkle-reels
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-reels-ingress
+  namespace: crinkle
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: crinkle-reels
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: crinkle
+      ports:
+        - protocol: TCP
+          port: 8080

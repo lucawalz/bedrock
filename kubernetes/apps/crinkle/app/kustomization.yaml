@@ -8,6 +8,7 @@ resources:
   - helmrelease.yaml
   - ingress.yaml
   - networkpolicies.yaml
+  - reels
 patches:
   - target:
       kind: NetworkPolicy
@@ -16,8 +17,12 @@ patches:
       - op: replace
         path: /spec/podSelector
         value:
-          matchLabels:
-            app.kubernetes.io/name: crinkle
+          matchExpressions:
+            - key: app.kubernetes.io/name
+              operator: In
+              values:
+                - crinkle
+                - crinkle-reels
       - op: test
         path: /spec/egress/0/ports/0/port
         value: 80
