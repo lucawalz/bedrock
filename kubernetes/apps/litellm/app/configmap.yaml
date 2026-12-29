@@ -48,6 +48,13 @@ data:
           supports_reasoning: true
           supports_adaptive_thinking: true
           supports_response_schema: true
+      - model_name: crinkle-whisper
+        litellm_params:
+          model: openai/deepdml/faster-whisper-large-v3-turbo-ct2
+          api_base: http://speech.llm.svc.cluster.local:8000/v1
+          api_key: none
+        model_info:
+          mode: audio_transcription
     general_settings:
       master_key: os.environ/LITELLM_MASTER_KEY
     litellm_settings:

@@ -7,4 +7,5 @@ components:
 resources:
   - ollama
   - open-webui
+  - speech
   - networkpolicies.yaml

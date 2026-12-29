@@ -9,7 +9,7 @@
   {
     "key_alias": "crinkle",
     "env": "CRINKLE_KEY",
-    "models": ["crinkle-haiku"],
+    "models": ["crinkle-haiku", "crinkle-whisper"],
     "max_budget": 1,
     "budget_duration": "30d"
   }
