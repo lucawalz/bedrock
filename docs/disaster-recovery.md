@@ -49,7 +49,7 @@ The K3s server token (`secrets/k3s-token.age`), the agent join token (`secrets/k
 | Data | Bucket | Schedule and retention | Encryption | Alerts |
 | --- | --- | --- | --- | --- |
 | Postgres (all app databases: Paperless document OCR text and metadata, Open WebUI chats, Pocket ID users and OIDC clients, LiteLLM keys and spend, Vaultwarden vault, Crinkle people and sessions) | `bedrock-postgres`, under `postgres-2026-11-encrypted/` | WAL continuously (`archive_timeout` 5 min), base backup daily at 02:30, 30 days | SSE-C with a customer key; R2 sees the key on each request ([ADR 0012](adr/0012-back-up-off-site-to-cloudflare-r2-and-test-restores.md)) | `CNPGBackupStale`, `CNPGBackupNotConfigured` |
-| Longhorn volumes with the `offsite-backup` label: the four Paperless volumes and Open WebUI | `bedrock-longhorn` | Daily at 05:00, 14 kept | All of them are LUKS, so their backups are ciphertext | `LonghornBackupStale`, `LonghornBackupNeverCompleted` |
+| Longhorn volumes with the `offsite-backup` label: the four Paperless volumes, Open WebUI and Vaultwarden | `bedrock-longhorn` | Daily at 05:00, 14 kept | All of them are LUKS, so their backups are ciphertext | `LonghornBackupStale`, `LonghornBackupNeverCompleted` |
 | etcd | `bedrock-etcd`, under `etcd-snapshots/` | Every 12 hours, 5 kept, also on control-plane-1's disk | None client-side, an accepted risk ([ADR 0004](adr/0004-keep-a-stable-cluster-ca-under-an-offline-root.md)); Secrets are encrypted by K3s and the bootstrap data needs the server token | `EtcdSnapshotTooOld` |
 
 `just backup-volumes` takes an on-demand backup of every claim with the `offsite-backup` label, or of one `<namespace>/<claim>`, detached volumes included. It creates a Longhorn Snapshot and then a Backup per volume, waits for each, and prints one line per claim with the backup name `just restore-volume` takes. `name=<prefix>` names each backup `<prefix>-<first 8 characters of the volume UID>`; it refuses a name that exists, a claim without the label and a claim not on a Longhorn volume. The `snapshot-prune` job later removes its Snapshots with the other snapshots beyond its retention.
@@ -676,7 +676,7 @@ rm -rf /etc/iscsi/nodes /etc/iscsi/send_targets && systemctl reboot
 | --- | --- | --- |
 | Everything declared in git | Zero | Bounded by reconciliation |
 | Postgres | Up to about 5 minutes (`archive_timeout`), any point in 30 days | A recovery cluster replays WAL from the last base backup; 27 min measured on 2026-11-13, including the egress fix |
-| Paperless and Open WebUI volumes | Up to 24 hours from R2, or from the nightly local snapshot | A restore per volume; 16 min measured on 2026-11-13 for all five |
+| Paperless, Open WebUI and Vaultwarden volumes | Up to 24 hours from R2, or from the nightly local snapshot | A restore per volume; 16 min measured on 2026-11-13 for the five Paperless and Open WebUI volumes |
 | Cluster API state | Up to 12 hours | Untested |
 | The whole cluster with hardware on hand | As above per data class | About 2 h 20 min measured for a K3s-state rebuild, plus data restores |
 
