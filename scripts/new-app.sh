@@ -11,7 +11,7 @@ index="$apps_dir/kustomization.yaml"
 traefik_release=kubernetes/infrastructure/controllers/onprem/traefik/helmrelease.yaml
 reloader_release=kubernetes/infrastructure/controllers/security/reloader/helmrelease.yaml
 cluster_domain="$(yq -N '.data.cluster_domain' kubernetes/clusters/home/config/cluster-settings.yaml)"
-chart_version="5.4.0"
+chart_version="$(find "$apps_dir" -name helmrelease.yaml -exec yq -N '.spec.chart.spec | select(.chart == "app-template") | .version' {} + | sort -V | tail -n 1)"
 placeholder_registry=registry.invalid
 placeholder_tag="0.0.0@sha256:$(printf '%064d' 0)"
 max_name_length=40
@@ -36,6 +36,7 @@ boolean() {
 }
 
 [ "$#" -ge 3 ] && [ "$#" -le 6 ] || fail "$usage"
+[ -n "$chart_version" ] || fail "no HelmRelease under $apps_dir pins an app-template version"
 
 name="$1"
 host="$2"
